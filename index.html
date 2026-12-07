@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no" />
+  <meta name="theme-color" content="#0D5C46" id="meta-theme-color" />
+  <meta name="description" content="Umroh Pocket — Pendamping Umroh iPhone 100% offline: Tawaf & Sa'i, Titipan Doa, Buku Saku Doa, Penanda Pintu & Sandal, Kartu Darurat Hotel, Panduan Ihram, Konverter SAR-IDR, dan Itinerary." />
+
+  <!-- iOS Safari & Mobile Home Screen Web App Meta Tags -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" id="meta-ios-status" />
+  <meta name="apple-mobile-web-app-title" content="Umroh Pocket" />
+  <meta name="format-detection" content="telephone=yes" />
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./assets/icon-192.png" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+
+  <title>Umroh Pocket</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Sticky Glass Bar -->
+    <header class="topbar" id="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-left">
+          <img src="./assets/icon-192.png" alt="" class="brand-mark" width="28" height="28" />
+          <div>
+            <h1 class="topbar-title" id="topbar-title">Umroh Pocket</h1>
+            <div class="topbar-sub" id="topbar-sub">Siap Offline 100%</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="icon-pill" id="btn-theme" aria-label="Ganti mode tampilan" title="Mode Tampilan (Siang / Malam / Terik)">
+            <span id="theme-icon"></span>
+          </button>
+          <button type="button" class="icon-pill sos-pill" id="btn-sos" aria-label="Kartu Darurat Hotel" title="Kartu Darurat Hotel (Arab & Inggris)">
+            <span>SOS</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Content -->
+    <main class="main-content" id="main-content" role="main"></main>
+
+    <!-- iOS Bottom Tab Bar -->
+    <nav class="tabbar" id="tabbar" aria-label="Navigasi utama">
+      <button type="button" class="tab-btn active" data-tab="home">
+        <span class="tab-icon" data-icon="home"></span>
+        <span class="tab-label">Beranda</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="counter">
+        <span class="tab-icon" data-icon="counter"></span>
+        <span class="tab-label">Tawaf/Sa'i</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="prayers">
+        <span class="tab-icon" data-icon="prayers"></span>
+        <span class="tab-label">Doa</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="places">
+        <span class="tab-icon" data-icon="places"></span>
+        <span class="tab-label">Lokasi</span>
+      </button>
+      <button type="button" class="tab-btn" data-tab="guide">
+        <span class="tab-icon" data-icon="guide"></span>
+        <span class="tab-label">Panduan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Sheet Modal Host -->
+  <div id="modal-root" class="modal-backdrop hidden" aria-hidden="true"></div>
+
+  <!-- Fullscreen Emergency Hotel Card Host -->
+  <div id="sos-root" class="sos-overlay hidden" aria-hidden="true"></div>
+
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

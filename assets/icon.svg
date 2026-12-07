@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0F6B52"/>
+      <stop offset="55%" stop-color="#0A4A39"/>
+      <stop offset="100%" stop-color="#062B21"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6D88C"/>
+      <stop offset="50%" stop-color="#D4A243"/>
+      <stop offset="100%" stop-color="#A6741D"/>
+    </linearGradient>
+    <linearGradient id="kiswah" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#222725"/>
+      <stop offset="100%" stop-color="#0C0F0E"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="46%" r="44%">
+      <stop offset="0%" stop-color="#E8C26A" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#E8C26A" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Full-bleed background for iOS Home Screen -->
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+
+  <!-- Subtle Tawaf orbit rings -->
+  <circle cx="256" cy="272" r="184" fill="none" stroke="#E5C068" stroke-opacity="0.16" stroke-width="2.5" stroke-dasharray="10 10"/>
+  <circle cx="256" cy="272" r="154" fill="none" stroke="#E5C068" stroke-opacity="0.28" stroke-width="2"/>
+
+  <!-- Subtle crescent above -->
+  <path d="M276 82 A34 34 0 1 0 276 142 A26 26 0 1 1 276 82 Z" fill="url(#gold)"/>
+  <circle cx="288" cy="112" r="5" fill="#F6D88C"/>
+
+  <!-- Ka'bah base shadow -->
+  <ellipse cx="256" cy="396" rx="116" ry="18" fill="#031712" fill-opacity="0.55"/>
+
+  <!-- Ka'bah body (clean geometric front-perspective cube) -->
+  <rect x="164" y="182" width="184" height="202" rx="14" fill="url(#kiswah)" stroke="#323B38" stroke-width="3"/>
+
+  <!-- Top bevel highlight -->
+  <path d="M178 182 H334 C342 182 348 188 348 196 V202 H164 V196 C164 188 170 182 178 182 Z" fill="#2F3734"/>
+
+  <!-- Golden Kiswah Hizam (belt) -->
+  <rect x="164" y="226" width="184" height="26" fill="url(#gold)"/>
+  <rect x="164" y="232" width="184" height="3" fill="#0E1211" fill-opacity="0.45"/>
+  <rect x="164" y="243" width="184" height="3" fill="#0E1211" fill-opacity="0.45"/>
+
+  <!-- Decorative gold calligraphy bars on belt -->
+  <rect x="184" y="237" width="32" height="4" rx="2" fill="#FFF3CF" fill-opacity="0.85"/>
+  <rect x="240" y="237" width="32" height="4" rx="2" fill="#FFF3CF" fill-opacity="0.85"/>
+  <rect x="296" y="237" width="32" height="4" rx="2" fill="#FFF3CF" fill-opacity="0.85"/>
+
+  <!-- Golden Ka'bah Door (Multazam side) -->
+  <rect x="266" y="278" width="44" height="74" rx="5" fill="url(#gold)"/>
+  <rect x="272" y="284" width="32" height="62" rx="3" fill="#171C1A"/>
+  <rect x="276" y="288" width="24" height="54" rx="2" fill="url(#gold)" fill-opacity="0.88"/>
+  <line x1="288" y1="288" x2="288" y2="342" stroke="#171C1A" stroke-width="2"/>
+
+  <!-- Subtle Hajar Aswad corner jewel -->
+  <circle cx="332" cy="346" r="10" fill="url(#gold)"/>
+  <circle cx="332" cy="346" r="5.5" fill="#181C1B"/>
+
+  <!-- Shadharwan (marble base rim) -->
+  <rect x="154" y="378" width="204" height="14" rx="7" fill="#E8E4D9"/>
+</svg>
