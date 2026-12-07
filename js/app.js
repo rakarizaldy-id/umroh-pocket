@@ -156,7 +156,10 @@ function renderSOS() {
         </a>
       </div>
       <a href="tel:+966503609667" class="btn btn-block" style="background:rgba(255,255,255,0.14);color:#fff;">
-        Hotline KJRI Jeddah (+966 50 360 9667)
+        Telp Darurat KJRI Jeddah (+966 50 360 9667)
+      </a>
+      <a href="https://wa.me/966505966623" target="_blank" rel="noopener" class="btn btn-block" style="background:rgba(41,184,134,0.22);color:#fff;border:1px solid rgba(41,184,134,0.45);">
+        WhatsApp Pelayanan KJRI (+966 50 596 6623)
       </a>
     </div>
   `;

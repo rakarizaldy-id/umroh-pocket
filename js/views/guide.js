@@ -89,7 +89,8 @@ function renderItinerary(body, rerender, nav) {
                   <div>
                     <div class="small-muted" style="font-weight:700;">${escapeHTML(c.role)}</div>
                     <div style="font-weight:800;font-size:14.5px;">${escapeHTML(c.name)}</div>
-                    ${c.phone ? `<div class="small-muted">${escapeHTML(c.phone)}</div>` : ''}
+                    ${c.phone ? `<div class="small-muted">Telp: ${escapeHTML(c.phone)}</div>` : ''}
+                    ${c.whatsapp && c.whatsapp !== c.phone ? `<div class="small-muted">WA: ${escapeHTML(c.whatsapp)}</div>` : ''}
                   </div>
                   <div class="row">
                     ${c.phone ? `<a href="tel:${escapeHTML(c.phone)}" class="btn btn-primary btn-sm" aria-label="Telepon">${ICONS.phone}</a>` : ''}
