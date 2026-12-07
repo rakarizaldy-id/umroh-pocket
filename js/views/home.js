@@ -30,11 +30,28 @@ export function renderHome(container, nav) {
         <button type="button" class="btn btn-gold btn-sm" id="home-go-counter" style="flex:1">
           Mulai ${activeModeLabel} (${activeCount}/7)
         </button>
+        <button type="button" class="btn btn-sm" id="home-go-rezeki" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28)">
+          Doa Rezeki
+        </button>
         <button type="button" class="btn btn-sm" id="home-open-sos" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28)">
-          Kartu Hotel
+          Hotel
         </button>
       </div>
     </section>
+
+    ${
+      !nav.isStandalone()
+        ? `
+      <div class="install-banner" id="home-install-banner">
+        <div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Pasang Shortcut (Tanpa Safari)</div>
+          <div class="small-muted">Jadikan ikon di Layar Utama agar tampil fullscreen & 100% offline.</div>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="home-install-btn" style="flex-shrink:0;">Pasang</button>
+      </div>
+    `
+        : ''
+    }
 
     ${s.ihramActive ? `
       <div class="ihram-banner" id="home-ihram-banner">
@@ -142,7 +159,9 @@ export function renderHome(container, nav) {
   `;
 
   container.querySelector('#home-switch-gender')?.addEventListener('click', () => nav.openGenderPicker());
+  container.querySelector('#home-install-btn')?.addEventListener('click', () => nav.openInstallGuide());
   container.querySelector('#home-go-counter')?.addEventListener('click', () => nav.go('counter'));
+  container.querySelector('#home-go-rezeki')?.addEventListener('click', () => nav.go('prayers', 'buku', 'rezeki'));
   container.querySelector('#home-open-sos')?.addEventListener('click', () => nav.openSOS());
   container.querySelector('#home-ihram-btn')?.addEventListener('click', () => nav.go('guide', 'ihram'));
   container.querySelector('#home-go-kurs')?.addEventListener('click', () => nav.go('guide', 'kurs'));

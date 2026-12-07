@@ -77,8 +77,8 @@ export function getDefaultState() {
       { id: 'ct-2', role: 'Tour Leader / Travel', name: 'Belum diisi (ketuk edit)', phone: '', whatsapp: '', editable: true },
       { id: 'ct-3', role: 'Keluarga Darurat (Indonesia)', name: 'Belum diisi (ketuk edit)', phone: '', whatsapp: '', editable: true },
       { id: 'ct-4', role: 'Layanan Haji & Umroh Saudi', name: 'Kementerian Haji (24 Jam)', phone: '1966', whatsapp: '', editable: false },
-      { id: 'ct-5', role: 'KJRI Jeddah — Darurat (Telepon Saja)', name: 'Hotline Perlindungan WNI', phone: '+966503609667', whatsapp: '', editable: false },
-      { id: 'ct-5b', role: 'KJRI Jeddah — Pelayanan (WA Saja)', name: 'WhatsApp Layanan WNI', phone: '', whatsapp: '+966505966623', editable: false },
+      { id: 'ct-5', role: 'KJRI Jeddah — Hotline Darurat (Utama)', name: 'Perlindungan WNI (Telepon Saja)', phone: '+966503609667', whatsapp: '', editable: false },
+      { id: 'ct-5b', role: 'KJRI Jeddah — WA (Pemeliharaan Sistem)', name: 'Sementara gunakan Telp +966 50 360 9667', phone: '', whatsapp: '+966505966623', editable: false },
       { id: 'ct-6', role: 'Polisi / Ambulans Saudi', name: 'Darurat Umum (911 / 997)', phone: '911', whatsapp: '', editable: false },
     ],
 
@@ -116,25 +116,35 @@ function deepMergeDefaults(defaults, saved) {
   if (!Array.isArray(out.contacts)) {
     out.contacts = defaults.contacts;
   } else {
-    // Auto-migrate KJRI Jeddah official split numbers (effective 31 Aug 2026)
+    // Auto-migrate KJRI Jeddah official split numbers + maintenance notice
     const hasKjriWa = out.contacts.some((c) => c.id === 'ct-5b');
-    out.contacts = out.contacts.map((c) =>
-      c.id === 'ct-5'
-        ? {
-            ...c,
-            role: 'KJRI Jeddah — Darurat (Telepon Saja)',
-            name: 'Hotline Perlindungan WNI',
-            phone: '+966503609667',
-            whatsapp: '',
-          }
-        : c
-    );
+    out.contacts = out.contacts.map((c) => {
+      if (c.id === 'ct-5') {
+        return {
+          ...c,
+          role: 'KJRI Jeddah — Hotline Darurat (Utama)',
+          name: 'Perlindungan WNI (Telepon Saja)',
+          phone: '+966503609667',
+          whatsapp: '',
+        };
+      }
+      if (c.id === 'ct-5b') {
+        return {
+          ...c,
+          role: 'KJRI Jeddah — WA (Pemeliharaan Sistem)',
+          name: 'Sementara gunakan Telp +966 50 360 9667',
+          phone: '',
+          whatsapp: '+966505966623',
+        };
+      }
+      return c;
+    });
     if (!hasKjriWa) {
       const idx = out.contacts.findIndex((c) => c.id === 'ct-5');
       const waContact = {
         id: 'ct-5b',
-        role: 'KJRI Jeddah — Pelayanan (WA Saja)',
-        name: 'WhatsApp Layanan WNI',
+        role: 'KJRI Jeddah — WA (Pemeliharaan Sistem)',
+        name: 'Sementara gunakan Telp +966 50 360 9667',
         phone: '',
         whatsapp: '+966505966623',
         editable: false,

@@ -1,8 +1,8 @@
 import { getState, updateState } from './store.js';
-import { ICONS, escapeHTML, showToast } from './ui.js';
+import { ICONS, escapeHTML, openSheet, showToast } from './ui.js';
 import { renderHome } from './views/home.js';
 import { renderCounter } from './views/counter.js';
-import { renderPrayers, setPrayersSubTab } from './views/prayers.js';
+import { renderPrayers, setPrayersSubTab, setPrayerCategory } from './views/prayers.js';
 import { renderPlaces } from './views/places.js';
 import { renderGuide, setGuideSubTab } from './views/guide.js';
 
@@ -16,12 +16,36 @@ const TAB_META = {
 
 let currentTab = 'home';
 let sosCity = 'makkah';
+let deferredInstallPrompt = null;
+
+function isStandaloneApp() {
+  return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+}
+
+function getPlatformInfo() {
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOSOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);
+  const isIOSSafari = isIOS && !isIOSOtherBrowser;
+  return { isIOS, isIOSSafari, isIOSOtherBrowser };
+}
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (getState().gender && !isStandaloneApp() && !sessionStorage.getItem('umroh_install_seen')) {
+    setTimeout(() => openInstallPopup(true), 600);
+  }
+});
 
 const nav = {
-  go(tab, sub) {
+  go(tab, sub, extra) {
     if (!TAB_META[tab]) return;
     currentTab = tab;
-    if (tab === 'prayers' && sub) setPrayersSubTab(sub);
+    if (tab === 'prayers') {
+      if (sub) setPrayersSubTab(sub);
+      if (extra) setPrayerCategory(extra);
+    }
     if (tab === 'guide' && sub) setGuideSubTab(sub);
     render();
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -35,6 +59,12 @@ const nav = {
   },
   openGenderPicker() {
     renderOnboarding(true);
+  },
+  openInstallGuide() {
+    openInstallPopup(false);
+  },
+  isStandalone() {
+    return isStandaloneApp();
   },
 };
 
@@ -89,6 +119,11 @@ function render() {
   else if (currentTab === 'prayers') renderPrayers(mainEl, nav);
   else if (currentTab === 'places') renderPlaces(mainEl, nav);
   else if (currentTab === 'guide') renderGuide(mainEl, nav);
+
+  const footer = document.createElement('footer');
+  footer.className = 'powered-footer';
+  footer.innerHTML = 'Umroh Pocket • Powered by <strong>Raka Rizaldy</strong>';
+  mainEl.appendChild(footer);
 }
 
 /* ===========================
@@ -104,6 +139,9 @@ function renderSOS() {
 
   const isWanita = s.gender === 'wanita';
   const pilgrimArabic = isWanita ? 'معتمرة إندونيسية' : 'معتمر إندونيسي';
+  const sosArabicBanner = isWanita
+    ? 'أَنَا مُعْتَمِرَةٌ إِنْدُونِيسِيَّةٌ، أَحْتَاجُ إِلَىٰ الْمُسَاعَدَةِ لِلْعَوْدَةِ إِلَىٰ فُنْدُقِي'
+    : 'أَنَا مُعْتَمِرٌ إِنْدُونِيسِيٌّ، أَحْتَاجُ إِلَىٰ الْمُسَاعَدَةِ لِلْعَوْدَةِ إِلَىٰ فُنْدُقِي';
 
   root.innerHTML = `
     <div class="sos-inner">
@@ -118,7 +156,7 @@ function renderSOS() {
       </div>
 
       <div class="sos-card-white">
-        <p class="sos-arabic-banner">أحتاج إلى المساعدة للعودة إلى فندقي</p>
+        <p class="sos-arabic-banner">${sosArabicBanner}</p>
         <p class="sos-english-banner">Please help me return to my hotel (Indonesian Pilgrim / <bdi dir="rtl">${pilgrimArabic}</bdi>)</p>
 
         <div style="text-align:center;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;">
@@ -155,12 +193,15 @@ function renderSOS() {
           Darurat 911
         </a>
       </div>
-      <a href="tel:+966503609667" class="btn btn-block" style="background:rgba(255,255,255,0.14);color:#fff;">
-        Telp Darurat KJRI Jeddah (+966 50 360 9667)
+      <a href="tel:+966503609667" class="btn btn-block" style="background:rgba(41,184,134,0.24);color:#fff;border:1px solid rgba(41,184,134,0.5);">
+        ${ICONS.phone} Telp Darurat KJRI Jeddah (+966 50 360 9667)
       </a>
-      <a href="https://wa.me/966505966623" target="_blank" rel="noopener" class="btn btn-block" style="background:rgba(41,184,134,0.22);color:#fff;border:1px solid rgba(41,184,134,0.45);">
-        WhatsApp Pelayanan KJRI (+966 50 596 6623)
+      <a href="https://wa.me/966505966623" target="_blank" rel="noopener" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);">
+        WA KJRI (+966 50 596 6623 — sedang pemeliharaan)
       </a>
+      <div style="text-align:center;font-size:11.5px;color:rgba(255,255,255,0.65);">
+        KJRI Jeddah: Al-Muallifin St, Al Rehab Dist 5 • Jeddah.kjri@kemlu.go.id
+      </div>
     </div>
   `;
 
@@ -229,6 +270,10 @@ function renderOnboarding(canCancel = false) {
           ? `<button type="button" class="btn btn-sm" id="onb-cancel" style="background:rgba(255,255,255,0.16);color:#fff;margin-top:4px;">Batal</button>`
           : ''
       }
+
+      <div style="font-size:11.5px;color:rgba(246,216,140,0.8);margin-top:8px;letter-spacing:0.02em;">
+        Powered by <strong>Raka Rizaldy</strong>
+      </div>
     </div>
   `;
 
@@ -246,14 +291,127 @@ function renderOnboarding(canCancel = false) {
   root.querySelectorAll('[data-pick-gender]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const chosen = btn.dataset.pickGender;
+      const wasFirstLaunch = !getState().gender;
       updateState((prev) => ({ ...prev, gender: chosen }));
       close();
       render();
       showToast(chosen === 'wanita' ? 'Profil disetel: Jemaah Wanita' : 'Profil disetel: Jemaah Pria');
+      if (wasFirstLaunch) {
+        maybeAutoShowInstallPopup();
+      }
     });
   });
 
   root.querySelector('#onb-cancel')?.addEventListener('click', close);
+}
+
+/* ===========================
+   Smart Offline Shortcut Popup
+   =========================== */
+
+function maybeAutoShowInstallPopup() {
+  if (isStandaloneApp()) return;
+  if (sessionStorage.getItem('umroh_install_seen')) return;
+  setTimeout(() => {
+    if (!isStandaloneApp() && !sessionStorage.getItem('umroh_install_seen')) {
+      openInstallPopup(true);
+    }
+  }, 900);
+}
+
+function openInstallPopup(isAuto = false) {
+  if (isStandaloneApp()) {
+    showToast('Aplikasi sudah berjalan dalam mode Shortcut Offline!');
+    return;
+  }
+  if (isAuto) {
+    sessionStorage.setItem('umroh_install_seen', '1');
+  }
+
+  const { isIOS, isIOSOtherBrowser } = getPlatformInfo();
+  const shareIconSvg = `<span class="ios-share-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>`;
+
+  let contentHTML = '';
+  if (deferredInstallPrompt) {
+    contentHTML = `
+      <p class="muted" style="margin-top:0;">
+        Pasang <strong>Umroh Pocket</strong> langsung jadi ikon aplikasi di layar utama agar terbuka fullscreen <strong>tanpa browser</strong> dan <strong>100% jalan offline</strong> di Makkah & Madinah.
+      </p>
+      <button type="button" class="btn btn-primary btn-block" id="btn-native-install">Pasang Aplikasi Sekarang (1 Klik)</button>
+      <button type="button" class="btn btn-ghost btn-block mt-10" id="btn-install-later">Nanti Saja</button>
+    `;
+  } else if (isIOSOtherBrowser) {
+    contentHTML = `
+      <div class="sunnah-note" style="margin-top:0;border-left-color:var(--danger);">
+        Kamu sedang membuka dari browser <strong>Chrome / WhatsApp / In-App</strong>. Di iPhone, shortcut aplikasi offline hanya bisa dipasang lewat <strong>Safari</strong>.
+      </div>
+      <div class="list-stack mt-10">
+        <div class="install-step">
+          <div class="install-step-num">1</div>
+          <div>Ketuk <strong>Salin Link</strong> di bawah ini lalu buka aplikasi <strong>Safari</strong> di iPhone.</div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">2</div>
+          <div>Tempel link di Safari, ketuk ikon <strong>Share</strong> ${shareIconSvg} → <strong>Add to Home Screen</strong> → <strong>Add</strong>.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block mt-14" id="btn-copy-app-url">Salin Link Aplikasi</button>
+      <button type="button" class="btn btn-ghost btn-block mt-6" id="btn-install-later">Nanti Saja</button>
+    `;
+  } else {
+    contentHTML = `
+      <p class="muted" style="margin-top:0;">
+        Pasang shortcut <strong>Umroh Pocket</strong> di Layar Utama ${isIOS ? 'iPhone' : 'HP'} agar terbuka <strong>fullscreen tanpa Safari</strong> dan tetap <strong>100% jalan offline</strong> tanpa sinyal di Masjidil Haram & Nabawi:
+      </p>
+      <div class="list-stack">
+        <div class="install-step">
+          <div class="install-step-num">1</div>
+          <div>Ketuk tombol <strong>Share</strong> ${shareIconSvg} di bagian tengah bawah layar Safari.</div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">2</div>
+          <div>Geser ke bawah lalu pilih <strong>Add to Home Screen</strong> <em>(Tambahkan ke Layar Utama)</em>.</div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">3</div>
+          <div>Ketuk <strong>Add</strong> di pojok kanan atas — setelah itu buka lewat ikon <strong>Umroh Pocket</strong> (bukan Safari) agar 100% offline!</div>
+        </div>
+      </div>
+      <div class="safari-arrow-hint">
+        <span>Ketuk ikon Share di bar bawah Safari</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+      </div>
+      <button type="button" class="btn btn-primary btn-block mt-10" id="btn-install-later">Mengerti</button>
+    `;
+  }
+
+  openSheet({
+    title: 'Pasang Shortcut Offline',
+    bodyHTML: contentHTML,
+    onMount(body, close) {
+      body.querySelector('#btn-install-later')?.addEventListener('click', close);
+
+      body.querySelector('#btn-native-install')?.addEventListener('click', async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        const result = await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        close();
+        if (result?.outcome === 'accepted') {
+          showToast('Alhamdulillah! Umroh Pocket sedang dipasang ke layar utama');
+        }
+      });
+
+      body.querySelector('#btn-copy-app-url')?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          showToast('Link disalin! Sekarang buka Safari dan tempel link-nya.');
+        } catch {
+          showToast('Salin alamat dari bar atas lalu buka di Safari.');
+        }
+      });
+    },
+  });
 }
 
 /* ===========================
@@ -300,6 +458,8 @@ function init() {
 
   if (!getState().gender) {
     renderOnboarding(false);
+  } else {
+    maybeAutoShowInstallPopup();
   }
 }
 

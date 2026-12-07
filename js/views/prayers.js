@@ -12,6 +12,10 @@ export function setPrayersSubTab(sub) {
   if (sub === 'titipan' || sub === 'buku') activeSub = sub;
 }
 
+export function setPrayerCategory(cat) {
+  if (cat) prayerCategory = cat;
+}
+
 export function renderPrayers(container, nav) {
   const s = getState();
   const pendingCount = s.titipan.filter((t) => !t.done).length;

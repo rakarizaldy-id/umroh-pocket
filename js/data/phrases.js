@@ -34,64 +34,120 @@ export function getGatePresets(mosque, gender = 'pria') {
 
 export function getArabicPhrases(gender = 'pria') {
   const isWanita = gender === 'wanita';
-  const base = [
+
+  if (isWanita) {
+    return [
+      {
+        id: 'w-lost',
+        idText: 'Saya jemaah umroh (wanita) Indonesia, saya tersesat',
+        arabic: 'أَنَا مُعْتَمِرَةٌ إِنْدُونِيسِيَّةٌ، أَنَا تَائِهَةٌ',
+        latin: 'Anā mu‘tamiratun indūnīsiyyatun, anā tā’ihah',
+      },
+      {
+        id: 'w-gate',
+        idText: 'Permisi (ke petugas wanita), di mana pintu keluar?',
+        arabic: 'لَوْ سَمَحْتِ، أَيْنَ الْبَوَّابَةُ؟',
+        latin: 'Law samaḥti, ainal-bawwābah?',
+      },
+      {
+        id: 'w-musalla',
+        idText: 'Di mana area sholat khusus wanita?',
+        arabic: 'أَيْنَ مُصَلَّى النِّسَاءِ؟',
+        latin: 'Aina muṣallan-nisā’?',
+      },
+      {
+        id: 'w-toilet',
+        idText: 'Di mana toilet / tempat wudhu wanita?',
+        arabic: 'أَيْنَ دَوْرَةُ الْمِيَاهِ لِلنِّسَاءِ؟',
+        latin: 'Aina dauratul-miyāh lin-nisā’?',
+      },
+      {
+        id: 'w-help',
+        idText: 'Tolong bantu saya (ke petugas wanita)',
+        arabic: 'مِنْ فَضْلِكِ، سَاعِدِينِي',
+        latin: 'Min faḍliki, sā‘idīnī',
+      },
+      {
+        id: 'w-taxi',
+        idText: 'Tolong antar saya ke hotel ini (ke sopir taksi pria)',
+        arabic: 'مِنْ فَضْلِكَ، أَوْصِلْنِي إِلَىٰ هَٰذَا الْفُنْدُقِ',
+        latin: 'Min faḍlika, auṣilnī ilā hāżal-funduq',
+      },
+      {
+        id: 'w-sick',
+        idText: 'Saya (wanita) kurang sehat, butuh dokter wanita',
+        arabic: 'أَنَا مَرِيضَةٌ، أَحْتَاجُ إِلَىٰ طَبِيبَةٍ',
+        latin: 'Anā marīḍatun, aḥtāju ilā ṭabībah',
+      },
+      {
+        id: 'w-price',
+        idText: 'Berapa harganya? Bisa kurang?',
+        arabic: 'بِكَمْ هَٰذَا؟ هَلْ يُمْكِنُ التَّخْفِيضُ؟',
+        latin: 'Bikam hāżā? Hal yumkinut-takhfīḍ?',
+      },
+      {
+        id: 'w-thanks',
+        idText: 'Terima kasih banyak (ke petugas/sesama wanita)',
+        arabic: 'شُكْرًا جَزِيلًا، جَزَاكِ اللَّهُ خَيْرًا',
+        latin: 'Syukran jazīlan, jazākillāhu khairan',
+      },
+    ];
+  }
+
+  return [
     {
-      id: 'p1',
-      idText: 'Permisi, di mana pintu masuk / keluar?',
+      id: 'p-lost',
+      idText: 'Saya jemaah umroh (pria) Indonesia, saya tersesat',
+      arabic: 'أَنَا مُعْتَمِرٌ إِنْدُونِيسِيٌّ، أَنَا تَائِهٌ',
+      latin: 'Anā mu‘tamirun indūnīsiyyun, anā tā’ih',
+    },
+    {
+      id: 'p-gate',
+      idText: 'Permisi (ke petugas pria), di mana pintu keluar?',
       arabic: 'لَوْ سَمَحْتَ، أَيْنَ الْبَوَّابَةُ؟',
       latin: 'Law samaḥta, ainal-bawwābah?',
     },
-    ...(isWanita
-      ? [
-          {
-            id: 'p-musalla',
-            idText: 'Di mana area sholat khusus wanita?',
-            arabic: 'أَيْنَ مُصَلَّى النِّسَاءِ؟',
-            latin: 'Aina muṣallan-nisā’?',
-          },
-        ]
-      : [
-          {
-            id: 'p-barber',
-            idText: 'Di mana tempat cukur rambut (Tahallul)?',
-            arabic: 'أَيْنَ الْحَلَّاقُ؟',
-            latin: 'Ainal-ḥallāq?',
-          },
-        ]),
     {
-      id: 'p2',
-      idText: isWanita ? 'Di mana toilet / tempat wudhu wanita?' : 'Di mana toilet / tempat wudhu?',
-      arabic: isWanita
-        ? 'أَيْنَ دَوْرَةُ الْمِيَاهِ لِلنِّسَاءِ؟'
-        : 'أَيْنَ دَوْرَةُ الْمِيَاهِ / مَكَانُ الْوُضُوءِ؟',
-      latin: isWanita
-        ? 'Aina dauratul-miyāh lin-nisā’?'
-        : 'Aina dauratul-miyāh / makānul-wuḍū’?',
+      id: 'p-barber',
+      idText: 'Di mana tempat cukur rambut (Tahallul)?',
+      arabic: 'أَيْنَ الْحَلَّاقُ؟',
+      latin: 'Ainal-ḥallāq?',
     },
     {
-      id: 'p3',
-      idText: 'Tolong antar saya ke hotel ini',
+      id: 'p-toilet',
+      idText: 'Di mana toilet / tempat wudhu pria?',
+      arabic: 'أَيْنَ دَوْرَةُ الْمِيَاهِ لِلرِّجَالِ؟',
+      latin: 'Aina dauratul-miyāh lir-rijāl?',
+    },
+    {
+      id: 'p-help',
+      idText: 'Tolong bantu saya (ke petugas pria)',
+      arabic: 'مِنْ فَضْلِكَ، سَاعِدْنِي',
+      latin: 'Min faḍlika, sā‘idnī',
+    },
+    {
+      id: 'p-taxi',
+      idText: 'Tolong antar saya ke hotel ini (ke sopir taksi)',
       arabic: 'مِنْ فَضْلِكَ، أَوْصِلْنِي إِلَىٰ هَٰذَا الْفُنْدُقِ',
       latin: 'Min faḍlika, auṣilnī ilā hāżal-funduq',
     },
     {
-      id: 'p4',
+      id: 'p-sick',
+      idText: 'Saya (pria) kurang sehat, butuh dokter',
+      arabic: 'أَنَا مَرِيضٌ، أَحْتَاجُ إِلَىٰ طَبِيبٍ',
+      latin: 'Anā marīḍun, aḥtāju ilā ṭabīb',
+    },
+    {
+      id: 'p-price',
       idText: 'Berapa harganya? Bisa kurang?',
       arabic: 'بِكَمْ هَٰذَا؟ هَلْ يُمْكِنُ التَّخْفِيضُ؟',
       latin: 'Bikam hāżā? Hal yumkinut-takhfīḍ?',
     },
     {
-      id: 'p5',
-      idText: 'Di mana apotek / klinik terdekat?',
-      arabic: 'أَيْنَ أَقْرَبُ صَيْدَلِيَّةٍ / مُسْتَشْفَىٰ؟',
-      latin: 'Aina aqrabu ṣaidaliyyah / mustasyfā?',
-    },
-    {
-      id: 'p6',
-      idText: 'Terima kasih banyak, semoga Allah membalas kebaikan Anda',
+      id: 'p-thanks',
+      idText: 'Terima kasih banyak (ke petugas/sesama pria)',
       arabic: 'شُكْرًا جَزِيلًا، جَزَاكَ اللَّهُ خَيْرًا',
       latin: 'Syukran jazīlan, jazākallāhu khairan',
     },
   ];
-  return base;
 }

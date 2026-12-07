@@ -1,4 +1,4 @@
-const CACHE_NAME = 'umroh-pocket-v1.1.2';
+const CACHE_NAME = 'umroh-pocket-v1.2.0';
 
 const PRECACHE_ASSETS = [
   './',

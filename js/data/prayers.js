@@ -1,5 +1,6 @@
 export const PRAYER_CATEGORIES = [
   { id: 'all', label: 'Semua' },
+  { id: 'rezeki', label: 'Rezeki & Harta' },
   { id: 'miqat', label: 'Miqat & Ihram' },
   { id: 'masjid', label: 'Masjid & Ka\'bah' },
   { id: 'tawaf', label: 'Tawaf & Zamzam' },
@@ -20,6 +21,85 @@ export const DOA_LOCATIONS = [
 ];
 
 export const PRAYERS = [
+  // REZEKI & HARTA (MEMINTA REZEKI, KELAPANGAN UANG & BEBAS UTANG)
+  {
+    id: 'rezeki-halal-utang',
+    category: 'rezeki',
+    title: 'Doa Rezeki Halal, Kecukupan & Pelunas Utang',
+    subtitle: 'Dibaca di Multazam, saat Tawaf, atau sehabis sholat',
+    badgeByGender: { pria: 'Mustajab', wanita: 'Mustajab' },
+    arabic: 'اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ',
+    latin: 'Allāhummakfinī biḥalālika ‘an ḥarāmika, wa agninī bifaḍlika ‘amman siwāk.',
+    meaning: 'Ya Allah, cukupkanlah aku dengan rezeki-Mu yang halal hingga terhindar dari yang haram, dan kayakanlah aku dengan karunia-Mu hingga tidak bergantung kepada selain-Mu.',
+    note: 'HR. Tirmidzi (hasan), dari Ali bin Abi Thalib RA. Nabi ﷺ mengajarkan doa ini agar Allah melapangkan rezeki dan melunasi utang walau sebesar gunung.',
+  },
+  {
+    id: 'rezeki-luas-uang',
+    category: 'rezeki',
+    title: 'Doa Keluasan Rezeki, Keberkahan Harta & Usaha',
+    subtitleByGender: {
+      pria: 'Pelafalan Arab khusus Pria (عَبْدُكَ — hamba laki-laki)',
+      wanita: 'Pelafalan Arab khusus Wanita (أَمَتُكَ — hamba perempuan)',
+    },
+    badgeByGender: {
+      pria: 'Pelafalan Pria',
+      wanita: 'Pelafalan Wanita',
+    },
+    arabicByGender: {
+      pria: 'اللَّهُمَّ إِنِّي عَبْدُكَ، فَارْزُقْنِي رِزْقًا حَلَالًا وَاسِعًا طَيِّبًا مُبَارَكًا فِيهِ، وَبَارِكْ لِي فِي مَالِي وَعَمَلِي وَأَهْلِي، وَافْتَحْ لِي أَبْوَابَ الرِّزْقِ مِنْ حَيْثُ لَا أَحْتَسِبُ',
+      wanita: 'اللَّهُمَّ إِنِّي أَمَتُكَ، فَارْزُقْنِي رِزْقًا حَلَالًا وَاسِعًا طَيِّبًا مُبَارَكًا فِيهِ، وَبَارِكْ لِي فِي مَالِي وَعَمَلِي وَأَهْلِي، وَافْتَحْ لِي أَبْوَابَ الرِّزْقِ مِنْ حَيْثُ لَا أَحْتَسِبُ',
+    },
+    latinByGender: {
+      pria: 'Allāhumma innī ‘abduka, farzuqnī rizqan ḥalālan wāsi‘an ṭayyiban mubārakan fīh, wa bārik lī fī mālī wa ‘amalī wa ahlī, waftaḥ lī abwābar-rizqi min ḥaitsu lā aḥtasib.',
+      wanita: 'Allāhumma innī amatuka, farzuqnī rizqan ḥalālan wāsi‘an ṭayyiban mubārakan fīh, wa bārik lī fī mālī wa ‘amalī wa ahlī, waftaḥ lī abwābar-rizqi min ḥaitsu lā aḥtasib.',
+    },
+    meaning: 'Ya Allah, sesungguhnya aku adalah hamba-Mu, maka karuniakanlah kepadaku rezeki yang halal, luas, baik, dan penuh keberkahan. Berkahilah hartaku, pekerjaanku, dan keluargaku, serta bukakanlah bagiku pintu-pintu rezeki dari arah yang tidak disangka-sangka.',
+    noteByGender: {
+      pria: 'Lafaz menggunakan kata "‘abduka" (عَبْدُكَ — hamba laki-laki). Sangat baik dibaca berulang kali saat di Multazam, Hijr Ismail, dan Raudhah.',
+      wanita: 'Lafaz menggunakan kata "amatuka" (أَمَتُكَ — hamba perempuan). Sangat baik dibaca berulang kali saat di Multazam, Hijr Ismail, dan Raudhah.',
+    },
+  },
+  {
+    id: 'rezeki-pagi',
+    category: 'rezeki',
+    title: 'Doa Mohon Rezeki yang Baik, Ilmu & Amal Diterima',
+    subtitle: 'Doa rutin Rasulullah ﷺ setiap selesai sholat Subuh',
+    arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا',
+    latin: 'Allāhumma innī as’aluka ‘ilman nāfi‘an, wa rizqan ṭayyiban, wa ‘amalan mutaqabbalā.',
+    meaning: 'Ya Allah, sesungguhnya aku memohon kepada-Mu ilmu yang bermanfaat, rezeki yang baik (halal dan membawa berkah), dan amal yang diterima.',
+    note: 'HR. Ibnu Majah (shahih). Sangat utama dibaca usai sholat Subuh di Masjidil Haram & Masjid Nabawi.',
+  },
+  {
+    id: 'rezeki-ghina',
+    category: 'rezeki',
+    title: 'Doa Mohon Kekayaan (Al-Ghina), Kecukupan & Petunjuk',
+    subtitle: 'Memohon kecukupan harta, kemandirian & ketenangan hati',
+    arabic: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَىٰ، وَالتُّقَىٰ، وَالْعَفَافَ، وَالْغِنَىٰ',
+    latin: 'Allāhumma innī as’alukal-hudā, wat-tuqā, wal-‘afāfa, wal-ginā.',
+    meaning: 'Ya Allah, sesungguhnya aku memohon kepada-Mu petunjuk, ketakwaan, terjaganya kehormatan diri, dan kekayaan (kecukupan harta serta jiwa).',
+    note: 'HR. Muslim. Para ulama menjelaskan Al-Ghina mencakup kecukupan harta yang halal agar tidak meminta-minta kepada manusia sekaligus kekayaan hati.',
+  },
+  {
+    id: 'rezeki-musa',
+    category: 'rezeki',
+    title: 'Doa Nabi Musa AS (Pembuka Pintu Rezeki & Kemudahan)',
+    subtitle: 'QS. Al-Qashash: 24 — dibaca saat membutuhkan kelapangan rezeki',
+    arabic: 'رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ',
+    latin: 'Rabbi innī limā anzalta ilayya min khairin faqīr.',
+    meaning: 'Ya Tuhanku, sesungguhnya aku sangat memerlukan sesuatu kebaikan (rezeki) yang Engkau turunkan kepadaku.',
+    note: 'Ayat Al-Qur\'an (berlaku sama untuk pria maupun wanita). Sangat ringkas & mudah diulang-ulang saat berjalan Tawaf maupun Sa\'i.',
+  },
+  {
+    id: 'rezeki-bebas-susah',
+    category: 'rezeki',
+    title: 'Doa Dijauhkan dari Kesempitan Finansial & Lilitan Utang',
+    subtitle: 'HR. Abu Dawud — dibaca pagi, petang, dan di tempat mustajab',
+    arabic: 'اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَأَعُوذُ بِكَ مِنَ الْعَجْزِ وَالْكَسَلِ، وَأَعُوذُ بِكَ مِنَ الْجُبْنِ وَالْبُخْلِ، وَأَعُوذُ بِكَ مِنْ غَلَبَةِ الدَّيْنِ وَقَهْرِ الرِّجَالِ',
+    latin: 'Allāhumma innī a‘ūżu bika minal-hammi wal-ḥazan, wa a‘ūżu bika minal-‘ajzi wal-kasal, wa a‘ūżu bika minal-jubni wal-bukhl, wa a‘ūżu bika min galabatid-daini wa qahrir-rijāl.',
+    meaning: 'Ya Allah, aku berlindung kepada-Mu dari rasa gelisah dan sedih, dari sifat lemah dan malas, dari sifat pengecut dan kikir, serta dari lilitan utang dan penindasan orang lain.',
+    note: 'HR. Abu Dawud. Diajarkan langsung oleh Nabi ﷺ kepada Abu Umamah RA yang sedang dilanda kesulitan ekonomi dan utang.',
+  },
+
   // SAFAR
   {
     id: 'safar-keluar',
@@ -82,6 +162,10 @@ export const PRAYERS = [
     subtitleByGender: {
       pria: 'Diperbanyak dengan suara lantang & tenang sejak Miqat hingga mulai Tawaf',
       wanita: 'Diperbanyak dengan suara lirih (cukup terdengar sendiri) sejak Miqat hingga mulai Tawaf',
+    },
+    badgeByGender: {
+      pria: 'Suara Lantang',
+      wanita: 'Suara Lirih',
     },
     arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
     latin: 'Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni‘mata laka wal-mulk, lā syarīka lak.',
@@ -266,7 +350,56 @@ export const PRAYERS = [
     note: 'Saat ingin berdoa pribadi setelahnya, menghadaplah ke arah Kiblat (bukan ke arah makam).',
   },
 
-  // DOA PILIHAN
+  // DOA PILIHAN (DENGAN PELAFALAN PRIA vs WANITA YANG SESUAI KAIDAH ARAB)
+  {
+    id: 'pilihan-istighfar',
+    category: 'pilihan',
+    title: 'Sayyidul Istighfar (Penghulu Istighfar)',
+    subtitleByGender: {
+      pria: 'Pelafalan Pria: "wa anā ‘abduka" (عَبْدُكَ)',
+      wanita: 'Pelafalan Wanita: "wa anā amatuka" (أَمَتُكَ)',
+    },
+    badgeByGender: {
+      pria: 'Pelafalan Pria',
+      wanita: 'Pelafalan Wanita',
+    },
+    arabicByGender: {
+      pria: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+      wanita: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا أَمَتُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
+    },
+    latinByGender: {
+      pria: 'Allāhumma anta rabbī lā ilāha illā ant, khalaqtanī wa anā ‘abduka, wa anā ‘alā ‘ahdika wa wa‘dika mastaṭa‘t, a‘ūżu bika min syarri mā ṣana‘t, abū’u laka bini‘matika ‘alayya, wa abū’u biżambī fagfir lī fa’innahū lā yagfiruż-żunūba illā ant.',
+      wanita: 'Allāhumma anta rabbī lā ilāha illā ant, khalaqtanī wa anā amatuka, wa anā ‘alā ‘ahdika wa wa‘dika mastaṭa‘t, a‘ūżu bika min syarri mā ṣana‘t, abū’u laka bini‘matika ‘alayya, wa abū’u biżambī fagfir lī fa’innahū lā yagfiruż-żunūba illā ant.',
+    },
+    meaning: 'Ya Allah, Engkau adalah Tuhanku, tiada sesembahan yang berhak disembah selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku berada dalam janji-Mu semampuku. Aku berlindung dari keburukan perbuatanku. Aku mengakui nikmat-Mu atasku dan aku mengakui dosaku, maka ampunilah aku, karena tiada yang dapat mengampuni dosa selain Engkau.',
+    noteByGender: {
+      pria: 'HR. Bukhari. Pria membaca "wa anā ‘abduka" (dan aku hamba laki-laki-Mu).',
+      wanita: 'HR. Bukhari. Wanita membaca "wa anā amatuka" (dan aku hamba perempuan-Mu); membaca lafaz hadits asli "‘abduka" juga diperbolehkan.',
+    },
+  },
+  {
+    id: 'pilihan-tenang',
+    category: 'pilihan',
+    title: 'Doa Ketenangan Hati & Penghilang Kesulitan',
+    subtitleByGender: {
+      pria: 'Pelafalan Pria: "‘abduka, wabnu ‘abdika, wabnu amatika"',
+      wanita: 'Pelafalan Wanita: "amatuka, wa bintu ‘abdika, wa bintu amatika"',
+    },
+    badgeByGender: {
+      pria: 'Pelafalan Pria',
+      wanita: 'Pelafalan Wanita',
+    },
+    arabicByGender: {
+      pria: 'اللَّهُمَّ إِنِّي عَبْدُكَ، وَابْنُ عَبْدِكَ، وَابْنُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي',
+      wanita: 'اللَّهُمَّ إِنِّي أَمَتُكَ، وَبِنْتُ عَبْدِكَ، وَبِنْتُ أَمَتِكَ، نَاصِيَتِي بِيَدِكَ، مَاضٍ فِيَّ حُكْمُكَ، عَدْلٌ فِيَّ قَضَاؤُكَ، أَسْأَلُكَ بِكُلِّ اسْمٍ هُوَ لَكَ أَنْ تَجْعَلَ الْقُرْآنَ رَبِيعَ قَلْبِي، وَنُورَ صَدْرِي، وَجَلَاءَ حُزْنِي، وَذَهَابَ هَمِّي',
+    },
+    latinByGender: {
+      pria: 'Allāhumma innī ‘abduka, wabnu ‘abdika, wabnu amatika, nāṣiyatī biyadika, māḍin fiyya ḥukmuka, ‘adlun fiyya qaḍā’uka, as’aluka bikullismin huwa laka an taj‘alal-Qur’āna rabī‘a qalbī, wa nūra ṣadrī, wa jalā’a ḥuznī, wa żahāba hammī.',
+      wanita: 'Allāhumma innī amatuka, wa bintu ‘abdika, wa bintu amatika, nāṣiyatī biyadika, māḍin fiyya ḥukmuka, ‘adlun fiyya qaḍā’uka, as’aluka bikullismin huwa laka an taj‘alal-Qur’āna rabī‘a qalbī, wa nūra ṣadrī, wa jalā’a ḥuznī, wa żahāba hammī.',
+    },
+    meaning: 'Ya Allah, sesungguhnya aku hamba-Mu, anak dari hamba laki-laki-Mu dan hamba perempuan-Mu. Ubun-ubunku berada di tangan-Mu, hukum-Mu berlaku padaku, ketetapan-Mu adil atasku. Aku memohon dengan segala nama-Mu, jadikanlah Al-Qur\'an penyejuk hatiku, cahaya dadaku, pelipur kesedihanku, dan penghilang kegelisahanku.',
+    note: 'HR. Ahmad (shahih). Pelafalan awal doa ini secara khusus dibedakan antara laki-laki (عَبْدُكَ، ابْنُ...) dan perempuan (أَمَتُكَ، بِنْتُ...).',
+  },
   {
     id: 'pilihan-ortu',
     category: 'pilihan',
@@ -298,16 +431,6 @@ export const PRAYERS = [
     note: 'HR. Tirmidzi.',
   },
   {
-    id: 'pilihan-istighfar',
-    category: 'pilihan',
-    title: 'Sayyidul Istighfar',
-    subtitle: 'Penghulu segala istighfar — dibaca pagi, petang, & saat Tawaf',
-    arabic: 'اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَٰهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَىٰ عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ',
-    latin: 'Allāhumma anta rabbī lā ilāha illā ant, khalaqtanī wa anā ‘abduk, wa anā ‘alā ‘ahdika wa wa‘dika mastaṭa‘t, a‘ūżu bika min syarri mā ṣana‘t, abū’u laka bini‘matika ‘alayya, wa abū’u biżambī fagfir lī fa’innahū lā yagfiruż-żunūba illā ant.',
-    meaning: 'Ya Allah, Engkau adalah Tuhanku, tiada sesembahan yang berhak disembah selain Engkau. Engkau menciptakanku dan aku hamba-Mu. Aku berada dalam janji-Mu semampuku. Aku berlindung dari keburukan perbuatanku. Aku mengakui nikmat-Mu atasku dan aku mengakui dosaku, maka ampunilah aku, karena tiada yang dapat mengampuni dosa selain Engkau.',
-    note: 'HR. Bukhari.',
-  },
-  {
     id: 'pilihan-afiyah',
     category: 'pilihan',
     title: 'Doa Kesehatan, Keselamatan & Kemudahan Urusan',
@@ -325,6 +448,8 @@ export function resolvePrayerForGender(p, gender = 'pria') {
     ...p,
     title: p.titleByGender?.[g] || p.title,
     subtitle: p.subtitleByGender?.[g] || p.subtitle,
+    arabic: p.arabicByGender?.[g] || p.arabic,
+    latin: p.latinByGender?.[g] || p.latin,
     note: p.noteByGender?.[g] || p.note,
     badge: p.badgeByGender?.[g] || '',
   };
