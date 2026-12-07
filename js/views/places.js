@@ -1,4 +1,4 @@
-import { GATE_PRESETS, ARABIC_PHRASES } from '../data/phrases.js';
+import { getGatePresets, getArabicPhrases } from '../data/phrases.js';
 import {
   getState,
   updateState,
@@ -46,9 +46,11 @@ function formatDistance(m) {
 
 export function renderPlaces(container, nav) {
   const s = getState();
+  const gender = s.gender === 'wanita' ? 'wanita' : 'pria';
   const pin = s.places.gatePin;
   const isNabawi = pin.mosque === 'Masjid Nabawi';
-  const presets = isNabawi ? GATE_PRESETS.nabawi : GATE_PRESETS.haram;
+  const presets = getGatePresets(pin.mosque, gender);
+  const phrases = getArabicPhrases(gender);
   const activeCity = s.places.activeCity || 'makkah';
   const hotel = s.hotels[activeCity];
 
@@ -177,15 +179,17 @@ export function renderPlaces(container, nav) {
         <span class="badge badge-gold">Tunjukkan / Baca</span>
       </div>
       <div class="list-stack">
-        ${ARABIC_PHRASES.map(
-          (ph) => `
+        ${phrases
+          .map(
+            (ph) => `
           <div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border);">
             <div style="font-weight:700;font-size:13px;">${escapeHTML(ph.idText)}</div>
             <div class="arabic" style="font-size:21px;margin:4px 0;line-height:1.7;">${escapeHTML(ph.arabic)}</div>
             <div class="small-muted" style="font-style:italic;">${escapeHTML(ph.latin)}</div>
           </div>
         `
-        ).join('')}
+          )
+          .join('')}
       </div>
     </section>
   `;

@@ -1216,6 +1216,116 @@ a {
   margin: 4px 0 0;
 }
 
+/* First-Launch Gender Onboarding Overlay */
+.onboarding-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 220;
+  background: linear-gradient(160deg, #0E604A 0%, #073226 58%, #041D16 100%);
+  color: #FFFFFF;
+  overflow-y: auto;
+  padding: calc(28px + var(--safe-top)) 20px calc(28px + var(--safe-bottom));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.onboarding-inner {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.onboarding-logo {
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+.onboarding-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.onboarding-sub {
+  margin: 0;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.5;
+}
+
+.gender-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 6px;
+}
+
+.gender-card {
+  width: 100%;
+  text-align: left;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #141E1B;
+  border: 2px solid transparent;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.gender-card:active {
+  transform: scale(0.98);
+  border-color: #E4B75B;
+}
+
+.gender-card.selected {
+  border-color: #E4B75B;
+}
+
+.gender-avatar {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: rgba(13, 92, 70, 0.12);
+  color: #0D5C46;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.gender-avatar.wanita {
+  background: rgba(183, 131, 40, 0.16);
+  color: #8A5A0A;
+}
+
+.gender-card-title {
+  font-size: 16.5px;
+  font-weight: 800;
+  color: #0E1B16;
+}
+
+.gender-card-desc {
+  font-size: 12.5px;
+  color: #4A5A54;
+  margin-top: 3px;
+  line-height: 1.42;
+}
+
 /* Toast */
 .toast {
   position: fixed;

@@ -1,4 +1,4 @@
-import { PRAYERS, PRAYER_CATEGORIES, DOA_LOCATIONS } from '../data/prayers.js';
+import { PRAYERS, PRAYER_CATEGORIES, DOA_LOCATIONS, resolvePrayerForGender } from '../data/prayers.js';
 import { getState, updateState } from '../store.js';
 import { ICONS, escapeHTML, openSheet, showToast, uid } from '../ui.js';
 
@@ -271,17 +271,21 @@ function openWAImportSheet(rerender) {
 }
 
 function renderBukuDoa(body, rerender) {
+  const gender = getState().gender === 'wanita' ? 'wanita' : 'pria';
   const q = prayerQuery.trim().toLowerCase();
-  const filtered = PRAYERS.filter((p) => {
-    const matchCat = prayerCategory === 'all' || p.category === prayerCategory;
-    const matchQ =
-      !q ||
-      p.title.toLowerCase().includes(q) ||
-      p.subtitle.toLowerCase().includes(q) ||
-      p.latin.toLowerCase().includes(q) ||
-      p.meaning.toLowerCase().includes(q);
-    return matchCat && matchQ;
-  });
+  const filtered = PRAYERS.filter((p) => !p.onlyGender || p.onlyGender === gender)
+    .map((p) => resolvePrayerForGender(p, gender))
+    .filter((p) => {
+      const matchCat = prayerCategory === 'all' || p.category === prayerCategory;
+      const matchQ =
+        !q ||
+        p.title.toLowerCase().includes(q) ||
+        p.subtitle.toLowerCase().includes(q) ||
+        p.latin.toLowerCase().includes(q) ||
+        p.meaning.toLowerCase().includes(q) ||
+        (p.note || '').toLowerCase().includes(q);
+      return matchCat && matchQ;
+    });
 
   body.innerHTML = `
     <div class="row mt-10">
@@ -306,7 +310,10 @@ function renderBukuDoa(body, rerender) {
                   <article class="acc-card">
                     <button type="button" class="acc-head" data-pacc="${p.id}">
                       <div>
-                        <div style="font-weight:700;font-size:14.5px;">${escapeHTML(p.title)}</div>
+                        <div class="row wrap" style="gap:6px;">
+                          <span style="font-weight:700;font-size:14.5px;">${escapeHTML(p.title)}</span>
+                          ${p.badge ? `<span class="badge badge-gold">${escapeHTML(p.badge)}</span>` : ''}
+                        </div>
                         <div class="small-muted">${escapeHTML(p.subtitle)}</div>
                       </div>
                       <span style="transform:${open ? 'rotate(180deg)' : 'none'};transition:transform 0.15s;">${ICONS.chevron}</span>

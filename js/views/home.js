@@ -3,9 +3,12 @@ import { ICONS, escapeHTML, formatIDR, formatTimeAgo, openSheet, showToast } fro
 
 export function renderHome(container, nav) {
   const s = getState();
+  const gender = s.gender === 'wanita' ? 'wanita' : 'pria';
+  const isWanita = gender === 'wanita';
   const pendingDoa = s.titipan.filter((t) => !t.done).length;
-  const checkDone = s.checklist.filter((c) => c.done).length;
-  const checkTotal = s.checklist.length;
+  const visibleChecklist = s.checklist.filter((c) => !c.gender || c.gender === 'all' || c.gender === gender);
+  const checkDone = visibleChecklist.filter((c) => c.done).length;
+  const checkTotal = visibleChecklist.length;
   const nextItinerary = s.itinerary.find((i) => !i.done);
   const gateText = s.places.gatePin.gate
     ? `${s.places.gatePin.mosque === 'Masjid Nabawi' ? 'Nabawi' : 'Haram'} • ${s.places.gatePin.gate}`
@@ -15,9 +18,14 @@ export function renderHome(container, nav) {
 
   container.innerHTML = `
     <section class="card card-hero">
-      <div class="hero-eyebrow">Pendamping Umroh Offline</div>
+      <div class="row-between" style="margin-bottom:4px;">
+        <div class="hero-eyebrow" style="margin-bottom:0;">Pendamping Umroh Offline</div>
+        <button type="button" id="home-switch-gender" style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#F6D88C;font-size:11.5px;font-weight:700;border:1px solid rgba(246,216,140,0.35);">
+          ${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'} ⇄
+        </button>
+      </div>
       <h2 class="hero-title">Labbaikallāhumma Labbaik</h2>
-      <p class="hero-sub">Semua doa, hitungan putaran, foto sandal, dan kartu darurat tersimpan lokal di iPhone — tetap lancar tanpa sinyal di masjid.</p>
+      <p class="hero-sub">Panduan telah disesuaikan untuk <strong>${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'}</strong>. Semua doa, hitungan putaran, foto sandal & kartu darurat berjalan 100% offline.</p>
       <div class="row mt-14">
         <button type="button" class="btn btn-gold btn-sm" id="home-go-counter" style="flex:1">
           Mulai ${activeModeLabel} (${activeCount}/7)
@@ -31,8 +39,12 @@ export function renderHome(container, nav) {
     ${s.ihramActive ? `
       <div class="ihram-banner" id="home-ihram-banner">
         <div>
-          <div style="font-weight:800;font-size:13.5px;">Mode Sedang Berihram Aktif</div>
-          <div style="font-size:12px;opacity:0.9;">Ingat larangan parfum, potong rambut/kuku & pakaian berjahit (pria).</div>
+          <div style="font-weight:800;font-size:13.5px;">Mode Sedang Berihram Aktif (${isWanita ? 'Wanita' : 'Pria'})</div>
+          <div style="font-size:12px;opacity:0.9;">${
+            isWanita
+              ? 'Ingat larangan parfum, potong rambut/kuku, cadar ikat (niqab) & sarung tangan.'
+              : 'Ingat larangan parfum, potong rambut/kuku, pakaian berjahit, peci & sepatu tertutup.'
+          }</div>
         </div>
         <button type="button" class="btn btn-sm" id="home-ihram-btn" style="background:var(--gold);color:#fff;flex-shrink:0;">Panduan</button>
       </div>
@@ -129,6 +141,7 @@ export function renderHome(container, nav) {
     </section>
   `;
 
+  container.querySelector('#home-switch-gender')?.addEventListener('click', () => nav.openGenderPicker());
   container.querySelector('#home-go-counter')?.addEventListener('click', () => nav.go('counter'));
   container.querySelector('#home-open-sos')?.addEventListener('click', () => nav.openSOS());
   container.querySelector('#home-ihram-btn')?.addEventListener('click', () => nav.go('guide', 'ihram'));

@@ -3,7 +3,8 @@
 Aplikasi pendamping ibadah Umroh ringan (< 1 MB), **100% berjalan offline**, dan disimpan rapi dalam satu folder di SSD eksternal (`D:\UmrohPocket`).
 
 ## Fitur Utama
-1. **Penghitung Tawaf & Sa'i**: Ring 7 segmen, tombol tap besar anti-lupa putaran, jeda anti-kepencet, suara klik lembut, fitur *Layar Nyala* (Wake Lock iOS 16.4+), doa inti langsung di layar, dan laci *Titipan Doa* tanpa kehilangan hitungan.
+1. **Profil Jemaah Pria & Wanita**: Pilihan saat pertama kali buka (bisa diganti kapan saja di Beranda) yang otomatis menyesuaikan panduan Ihram, catatan sunnah Tawaf/Sa'i (*idhtiba'* & *raml* vs berjalan tenang), niat isytirat & panduan saat haid, Tahallul, checklist koper, gerbang Nabawi, frasa Arab, hingga Kartu Darurat.
+2. **Penghitung Tawaf & Sa'i**: Ring 7 segmen, tombol tap besar anti-lupa putaran, jeda anti-kepencet, suara klik lembut, fitur *Layar Nyala* (Wake Lock iOS 16.4+), doa inti langsung di layar, dan laci *Titipan Doa* tanpa kehilangan hitungan.
 2. **Titipan Doa & Buku Saku Doa**: Tambah manual atau *Import Cepat Tempel dari WA*, tandai yang sudah didoakan, plus kumpulan doa Umroh lengkap (Arab berharakat, Latin, arti, catatan sunnah) dengan pengatur ukuran huruf Arab.
 3. **Penanda Pintu Masjid, Foto Sandal & GPS Hotel**: Preset pintu populer Masjidil Haram & Masjid Nabawi, foto rak sandal/pintu yang terkompres otomatis dan tersimpan offline (IndexedDB), pin GPS hotel dengan jarak & arah, plus frasa cepat bahasa Arab.
 4. **Kartu Darurat "Saya Tersesat" (SOS)**: Layar penuh kontras tinggi berbahasa Arab & Inggris berisi nama hotel Makkah/Madinah, alamat, nomor Muthawif, Hotline Haji/Umroh Saudi (`1966`), KJRI Jeddah, dan `911`.

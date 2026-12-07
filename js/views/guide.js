@@ -1,4 +1,4 @@
-import { CHECKLIST_GROUPS, IHRAM_RULES, UMROH_PILLARS } from '../data/checklist.js';
+import { CHECKLIST_GROUPS, IHRAM_RULES, getUmrohPillars } from '../data/checklist.js';
 import { getState, updateState } from '../store.js';
 import { ICONS, escapeHTML, formatIDR, formatTimeAgo, openSheet, showToast, uid } from '../ui.js';
 
@@ -34,7 +34,7 @@ export function renderGuide(container, nav) {
 
   if (activeSub === 'itinerary') renderItinerary(body, rerender, nav);
   else if (activeSub === 'checklist') renderChecklist(body, rerender);
-  else if (activeSub === 'ihram') renderIhram(body, rerender);
+  else if (activeSub === 'ihram') renderIhram(body, rerender, nav);
   else renderKurs(body, rerender);
 }
 
@@ -358,7 +358,9 @@ function openItineraryForm(existing, rerender) {
    =========================== */
 
 function renderChecklist(body, rerender) {
-  const items = getState().checklist;
+  const s = getState();
+  const gender = s.gender === 'wanita' ? 'wanita' : 'pria';
+  const items = s.checklist.filter((i) => !i.gender || i.gender === 'all' || i.gender === gender);
   const done = items.filter((i) => i.done).length;
   const pct = items.length ? Math.round((done / items.length) * 100) : 0;
 
@@ -371,7 +373,7 @@ function renderChecklist(body, rerender) {
     <section class="card mt-10">
       <div class="row-between">
         <div>
-          <div class="section-title">Kesiapan Persiapan Umroh</div>
+          <div class="section-title">Checklist Persiapan (${gender === 'wanita' ? 'Wanita' : 'Pria'})</div>
           <div class="small-muted">${done} dari ${items.length} item sudah siap</div>
         </div>
         <span class="badge badge-success">${pct}%</span>
@@ -489,7 +491,7 @@ function renderChecklist(body, rerender) {
           if (!text) return;
           updateState((prev) => ({
             ...prev,
-            checklist: [{ id: uid('chk'), group, text, done: false, custom: true }, ...prev.checklist],
+            checklist: [{ id: uid('chk'), group, gender: 'all', text, done: false, custom: true }, ...prev.checklist],
           }));
           showToast('Item ditambahkan');
           close();
@@ -504,14 +506,19 @@ function renderChecklist(body, rerender) {
    3. MODE IHRAM & RUKUN UMROH
    =========================== */
 
-function renderIhram(body, rerender) {
+function renderIhram(body, rerender, nav) {
   const s = getState();
+  const gender = s.gender === 'wanita' ? 'wanita' : 'pria';
+  const isWanita = gender === 'wanita';
+  const pillars = getUmrohPillars(gender);
+  const genderRules = isWanita ? IHRAM_RULES.wanita : IHRAM_RULES.pria;
+  const allowedList = IHRAM_RULES.allowedByGender[gender];
 
   body.innerHTML = `
     <section class="card mt-10" style="${s.ihramActive ? 'border:2px solid var(--gold);background:var(--gold-soft);' : ''}">
       <div class="row-between">
         <div>
-          <div class="section-title">Mode Sedang Berihram</div>
+          <div class="section-title">Mode Sedang Berihram (${isWanita ? 'Wanita' : 'Pria'})</div>
           <div class="muted">
             ${
               s.ihramActive
@@ -520,6 +527,7 @@ function renderIhram(body, rerender) {
             }
           </div>
         </div>
+        <button type="button" class="badge badge-gold" id="ihram-switch-gender">${isWanita ? 'Wanita' : 'Pria'} ⇄</button>
       </div>
       <button type="button" class="btn ${s.ihramActive ? 'btn-gold' : 'btn-primary'} btn-block mt-14" id="btn-toggle-ihram">
         ${s.ihramActive ? 'Selesai Tahallul (Matikan Mode Ihram)' : 'Aktifkan Mode Ihram (Mulai dari Miqat)'}
@@ -528,12 +536,13 @@ function renderIhram(body, rerender) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Urutan 4 Rukun Umroh</h3>
+        <h3 class="section-title">Urutan 4 Rukun Umroh (${isWanita ? 'Wanita' : 'Pria'})</h3>
         <span class="badge">Wajib Berurutan</span>
       </div>
       <div class="list-stack">
-        ${UMROH_PILLARS.map(
-          (p) => `
+        ${pillars
+          .map(
+            (p) => `
           <div style="display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:12px;background:var(--bg-subtle);">
             <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">${p.step}</div>
             <div>
@@ -542,16 +551,18 @@ function renderIhram(body, rerender) {
             </div>
           </div>
         `
-        ).join('')}
+          )
+          .join('')}
       </div>
     </section>
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title" style="color:var(--danger);">Larangan Ihram (Semua Jemaah)</h3>
+        <h3 class="section-title" style="color:var(--danger);">Larangan Khusus ${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'}</h3>
+        <span class="badge badge-danger">Wajib Diingat</span>
       </div>
       <div class="list-stack">
-        ${IHRAM_RULES.all
+        ${genderRules
           .map(
             (r) => `
           <div style="padding:10px 12px;border-radius:12px;background:var(--danger-soft);border-left:3px solid var(--danger);">
@@ -563,23 +574,9 @@ function renderIhram(body, rerender) {
           .join('')}
       </div>
 
-      <h4 class="section-title mt-14" style="margin-bottom:8px;">Khusus Pria</h4>
+      <h4 class="section-title mt-14" style="margin-bottom:8px;">Larangan Ihram Umum (Semua Jemaah)</h4>
       <div class="list-stack">
-        ${IHRAM_RULES.men
-          .map(
-            (r) => `
-          <div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);">
-            <div style="font-weight:700;font-size:13.5px;">${escapeHTML(r.title)}</div>
-            <div class="muted" style="font-size:12.5px;margin-top:2px;">${escapeHTML(r.desc)}</div>
-          </div>
-        `
-          )
-          .join('')}
-      </div>
-
-      <h4 class="section-title mt-14" style="margin-bottom:8px;">Khusus Wanita</h4>
-      <div class="list-stack">
-        ${IHRAM_RULES.women
+        ${IHRAM_RULES.all
           .map(
             (r) => `
           <div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);">
@@ -594,13 +591,15 @@ function renderIhram(body, rerender) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title" style="color:var(--success);">Yang Boleh Dilakukan Saat Ihram</h3>
+        <h3 class="section-title" style="color:var(--success);">Yang Boleh Dilakukan (${isWanita ? 'Wanita' : 'Pria'})</h3>
       </div>
       <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:var(--text-secondary);">
-        ${IHRAM_RULES.allowed.map((a) => `<li>${escapeHTML(a)}</li>`).join('')}
+        ${allowedList.map((a) => `<li>${escapeHTML(a)}</li>`).join('')}
       </ul>
     </section>
   `;
+
+  body.querySelector('#ihram-switch-gender')?.addEventListener('click', () => nav.openGenderPicker());
 
   body.querySelector('#btn-toggle-ihram')?.addEventListener('click', () => {
     const next = !getState().ihramActive;
@@ -619,7 +618,9 @@ function renderIhram(body, rerender) {
    =========================== */
 
 function renderKurs(body, rerender) {
-  const rate = getState().sarRate;
+  const s = getState();
+  const rate = s.sarRate;
+  const isWanita = s.gender === 'wanita';
   const presets = [5, 10, 20, 35, 50, 100, 200, 500];
 
   body.innerHTML = `
@@ -669,7 +670,7 @@ function renderKurs(body, rerender) {
         <div class="row-between"><span>Air / Jus / Teh Karik</span><strong>2 – 10 SAR</strong></div>
         <div class="row-between"><span>Oleh-oleh (Tasbih / Parfum Non-Alkohol)</span><strong>5 – 25 SAR</strong></div>
         <div class="row-between"><span>Kurma Ajwa / Sukkari (per kg)</span><strong>35 – 90 SAR</strong></div>
-        <div class="row-between"><span>Cukur Rambut Tahallul (Barbershop)</span><strong>10 – 25 SAR</strong></div>
+        <div class="row-between"><span>${isWanita ? 'Abaya / Mukena / Jilbab Oleh-oleh' : 'Cukur Rambut Tahallul (Barbershop)'}</span><strong>${isWanita ? '40 – 150 SAR' : '10 – 25 SAR'}</strong></div>
       </div>
     </section>
   `;

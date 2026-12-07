@@ -33,6 +33,9 @@ const nav = {
     sosCity = city || getState().places.activeCity || 'makkah';
     renderSOS();
   },
+  openGenderPicker() {
+    renderOnboarding(true);
+  },
 };
 
 function applyTheme(theme) {
@@ -72,8 +75,9 @@ function render() {
   const subEl = document.getElementById('topbar-sub');
   const mainEl = document.getElementById('main-content');
 
+  const gLabel = getState().gender === 'wanita' ? 'Jemaah Wanita' : 'Jemaah Pria';
   if (titleEl) titleEl.textContent = meta.title;
-  if (subEl) subEl.textContent = navigator.onLine ? meta.sub : `${meta.sub} • Offline`;
+  if (subEl) subEl.textContent = navigator.onLine ? `${gLabel} • ${meta.sub}` : `${gLabel} • Offline`;
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.classList.toggle('active', btn.dataset.tab === currentTab);
@@ -98,6 +102,9 @@ function renderSOS() {
   const h = s.hotels[sosCity];
   const muthawif = s.contacts.find((c) => c.phone && c.editable !== false);
 
+  const isWanita = s.gender === 'wanita';
+  const pilgrimArabic = isWanita ? 'معتمرة إندونيسية' : 'معتمر إندونيسي';
+
   root.innerHTML = `
     <div class="sos-inner">
       <div class="row-between">
@@ -112,7 +119,7 @@ function renderSOS() {
 
       <div class="sos-card-white">
         <p class="sos-arabic-banner">أحتاج إلى المساعدة للعودة إلى فندقي</p>
-        <p class="sos-english-banner">Please help me return to my hotel (Indonesian Pilgrim / <bdi dir="rtl">إندونيسي</bdi>)</p>
+        <p class="sos-english-banner">Please help me return to my hotel (Indonesian Pilgrim / <bdi dir="rtl">${pilgrimArabic}</bdi>)</p>
 
         <div style="text-align:center;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;">
           ${sosCity === 'makkah' ? 'HOTEL IN MAKKAH • فندق مكة' : 'HOTEL IN MADINAH • فندق المدينة'}
@@ -172,6 +179,81 @@ function renderSOS() {
 }
 
 /* ===========================
+   First-Launch Gender Onboarding
+   =========================== */
+
+function renderOnboarding(canCancel = false) {
+  const root = document.getElementById('onboarding-root');
+  if (!root) return;
+  const current = getState().gender;
+
+  root.innerHTML = `
+    <div class="onboarding-inner" role="dialog" aria-modal="true" aria-labelledby="onb-title">
+      <img src="./assets/icon-192.png" alt="Umroh Pocket" class="onboarding-logo" width="72" height="72" />
+      <h2 class="onboarding-title" id="onb-title">Selamat Datang di Umroh Pocket</h2>
+      <p class="onboarding-sub">
+        Pilih profil jemaah agar panduan Ihram, bacaan & catatan sunnah Tawaf/Sa'i, checklist koper, gerbang Nabawi, hingga Kartu Darurat disesuaikan secara otomatis.
+      </p>
+
+      <div class="gender-grid">
+        <button type="button" class="gender-card ${current === 'pria' ? 'selected' : ''}" data-pick-gender="pria">
+          <div class="gender-avatar" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
+          </div>
+          <div>
+            <div class="gender-card-title">Jemaah Pria</div>
+            <div class="gender-card-desc">Kain ihram 2 lembar, sunnah idhtiba' & raml (lari kecil), Tahallul cukur/pendek, Babussalam & Raudhah pria.</div>
+          </div>
+        </button>
+
+        <button type="button" class="gender-card ${current === 'wanita' ? 'selected' : ''}" data-pick-gender="wanita">
+          <div class="gender-avatar wanita" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M8 7c0-2.5 1.8-4 4-4s4 1.5 4 4v5"/></svg>
+          </div>
+          <div>
+            <div class="gender-card-title">Jemaah Wanita</div>
+            <div class="gender-card-desc">Pakaian syar'i ihram, niat isytirat & panduan saat haid, berjalan tenang saat Tawaf/Sa'i, potong ujung rambut ± 1 ruas jari, Gate 25/37 Raudhah wanita.</div>
+          </div>
+        </button>
+      </div>
+
+      <p class="onboarding-sub" style="font-size:12px;opacity:0.75;margin-top:4px;">
+        Tenang, pilihan ini bisa diganti kapan saja di halaman Beranda.
+      </p>
+
+      ${
+        canCancel
+          ? `<button type="button" class="btn btn-sm" id="onb-cancel" style="background:rgba(255,255,255,0.16);color:#fff;margin-top:4px;">Batal</button>`
+          : ''
+      }
+    </div>
+  `;
+
+  root.classList.remove('hidden');
+  root.setAttribute('aria-hidden', 'false');
+
+  const close = () => {
+    if (root.contains(document.activeElement)) {
+      document.activeElement?.blur?.();
+    }
+    root.classList.add('hidden');
+    root.setAttribute('aria-hidden', 'true');
+  };
+
+  root.querySelectorAll('[data-pick-gender]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const chosen = btn.dataset.pickGender;
+      updateState((prev) => ({ ...prev, gender: chosen }));
+      close();
+      render();
+      showToast(chosen === 'wanita' ? 'Profil disetel: Jemaah Wanita' : 'Profil disetel: Jemaah Pria');
+    });
+  });
+
+  root.querySelector('#onb-cancel')?.addEventListener('click', close);
+}
+
+/* ===========================
    App Initialization
    =========================== */
 
@@ -212,6 +294,10 @@ function init() {
   }
 
   render();
+
+  if (!getState().gender) {
+    renderOnboarding(false);
+  }
 }
 
 init();

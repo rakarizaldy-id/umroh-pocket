@@ -6,6 +6,7 @@ const PHOTO_STORE = 'photos';
 
 export function getDefaultState() {
   return {
+    gender: null, // null (show onboarding) | 'pria' | 'wanita'
     theme: 'light', // 'light' | 'dark' | 'sun'
     arabicScale: 1, // 0.9 | 1 | 1.15 | 1.3
     soundEnabled: true,
@@ -112,7 +113,19 @@ function deepMergeDefaults(defaults, saved) {
   };
   if (!Array.isArray(out.titipan)) out.titipan = defaults.titipan;
   if (!Array.isArray(out.contacts)) out.contacts = defaults.contacts;
-  if (!Array.isArray(out.checklist)) out.checklist = defaults.checklist;
+  if (!Array.isArray(out.checklist)) {
+    out.checklist = defaults.checklist;
+  } else {
+    // Preserve saved check states & custom items while ensuring new gender-tagged defaults exist
+    const savedById = new Map(out.checklist.map((item) => [item.id, item]));
+    const defaultIds = new Set(defaults.checklist.map((d) => d.id));
+    const mergedDefaults = defaults.checklist.map((d) => {
+      const prev = savedById.get(d.id);
+      return prev ? { ...d, done: Boolean(prev.done) } : { ...d };
+    });
+    const customItems = out.checklist.filter((item) => item.custom || (!defaultIds.has(item.id) && !['c8', 'c15', 'c16', 'c20', 'c21'].includes(item.id)));
+    out.checklist = [...customItems, ...mergedDefaults];
+  }
   if (!Array.isArray(out.itinerary)) out.itinerary = defaults.itinerary;
   return out;
 }

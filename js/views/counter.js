@@ -60,28 +60,43 @@ function buildRingSegments(count) {
   }).join('');
 }
 
-function getStatusInfo(mode, count) {
+function getStatusInfo(mode, count, gender = 'pria') {
+  const isWanita = gender === 'wanita';
+
   if (mode === 'tawaf') {
     if (count === 0) {
       return {
         pill: 'Mulai sejajar Hajar Aswad (Lampu Hijau)',
         padMain: 'Tap untuk Putaran ke-1',
-        padSub: 'Ka\'bah berada di sebelah kiri • Ucapkan Bismillāh Allāhu Akbar',
+        padSub: isWanita
+          ? 'Berjalan tenang (tanpa lari kecil) • Ka\'bah di sisi kiri • Bismillāh Allāhu Akbar'
+          : 'Sunnah Idhtiba\' (buka bahu kanan) & Raml di 3 putaran awal bila lapang',
         complete: false,
       };
     }
     if (count < 7) {
+      const next = count + 1;
+      let padSub = 'Tap saat melewati garis lurus Hajar Aswad';
+      if (count === 6) {
+        padSub = 'Putaran terakhir! Tap saat kembali sejajar Hajar Aswad';
+      } else if (!isWanita && next <= 3) {
+        padSub = 'Putaran 1–3: sunnah Raml (jalan cepat langkah pendek) bila jalan lapang';
+      } else if (isWanita) {
+        padSub = 'Berjalan tenang & jaga jarak aman • Ka\'bah di sebelah kiri';
+      }
       return {
-        pill: `Putaran ke-${count} selesai • Menuju Putaran ke-${count + 1}`,
-        padMain: `Catat Putaran ke-${count + 1}`,
-        padSub: count === 6 ? 'Putaran terakhir! Tap saat kembali sejajar Hajar Aswad' : 'Tap saat melewati garis lurus Hajar Aswad',
+        pill: `Putaran ke-${count} selesai • Menuju Putaran ke-${next}`,
+        padMain: `Catat Putaran ke-${next}`,
+        padSub,
         complete: false,
       };
     }
     return {
       pill: 'Alhamdulillah, 7 Putaran Tawaf Selesai!',
       padMain: 'Tawaf Selesai (7 / 7)',
-      padSub: 'Lanjut sholat 2 rakaat Maqam Ibrahim & minum Air Zamzam',
+      padSub: isWanita
+        ? 'Lanjut sholat sunnah 2 rakaat di area yang lapang & minum Air Zamzam'
+        : 'Tutup kembali bahu kanan, lanjut sholat 2 rakaat Maqam Ibrahim & minum Zamzam',
       complete: true,
     };
   }
@@ -103,30 +118,36 @@ function getStatusInfo(mode, count) {
         ? `Putaran ${next}: Bukit Safa ➔ Bukit Marwah`
         : `Putaran ${next}: Bukit Marwah ➔ Bukit Safa`,
       padMain: toMarwah ? `Tiba di Marwah (Putaran ${next})` : `Tiba di Safa (Putaran ${next})`,
-      padSub: 'Pria sunnah lari kecil di area 2 Lampu Hijau jika aman',
+      padSub: isWanita
+        ? 'Tetap berjalan biasa dengan tenang di area 2 Lampu Hijau (wanita tidak berlari)'
+        : 'Sunnah berlari kecil di antara 2 Lampu Hijau jika jalan lapang & aman',
       complete: false,
     };
   }
   return {
     pill: 'Alhamdulillah, 7 Kali Sa\'i Selesai di Marwah!',
     padMain: 'Sa\'i Selesai (7 / 7)',
-    padSub: 'Lanjut Tahallul (cukur/potong rambut) — Umroh selesai!',
+    padSub: isWanita
+      ? 'Lanjut Tahallul: potong ujung rambut ± 1 ruas jari di tempat tertutup — Umroh selesai!'
+      : 'Lanjut Tahallul: cukur gundul (lebih utama) atau pendekkan merata — Umroh selesai!',
     complete: true,
   };
 }
 
 export function renderCounter(container, nav) {
   const s = getState();
+  const gender = s.gender === 'wanita' ? 'wanita' : 'pria';
+  const isWanita = gender === 'wanita';
   const mode = s.counter.mode;
   const count = mode === 'tawaf' ? s.counter.tawaf : s.counter.sai;
-  const info = getStatusInfo(mode, count);
+  const info = getStatusInfo(mode, count, gender);
   const pendingDoa = s.titipan.filter((t) => !t.done).length;
 
   const corePrayersHTML = mode === 'tawaf'
     ? `
       <div class="card">
         <div class="section-head">
-          <h3 class="section-title">Doa Inti Tawaf</h3>
+          <h3 class="section-title">Doa Inti Tawaf (${isWanita ? 'Wanita' : 'Pria'})</h3>
           <div class="row">
             <button type="button" class="mini-icon-btn" id="cnt-font-dec" aria-label="Perkecil huruf Arab">A-</button>
             <button type="button" class="mini-icon-btn" id="cnt-font-inc" aria-label="Perbesar huruf Arab">A+</button>
@@ -145,14 +166,18 @@ export function renderCounter(container, nav) {
         <p class="meaning">Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa neraka.</p>
 
         <div class="sunnah-note">
-          <strong>Catatan Sunnah:</strong> Tidak ada doa wajib khusus untuk tiap putaran 1–7. Bebas berdzikir, membaca Al-Qur'an, dan membacakan Titipan Doa keluarga.
+          <strong>Catatan Sunnah (${isWanita ? 'Wanita' : 'Pria'}):</strong> ${
+            isWanita
+              ? 'Wanita berjalan tenang di seluruh 7 putaran (tidak ada idhtiba\'/raml) dan cukup melambaikan tangan ke arah Hajar Aswad dari jauh. Tidak ada doa wajib khusus per putaran — bebas berdzikir & membaca Titipan Doa.'
+              : 'Sunnah Idhtiba\' (buka bahu kanan) selama Tawaf & Raml (jalan cepat) di 3 putaran awal bila lapang; tutup kembali bahu kanan sebelum sholat 2 rakaat. Tidak ada doa wajib khusus per putaran — bebas berdzikir & membaca Titipan Doa.'
+          }
         </div>
       </div>
     `
     : `
       <div class="card">
         <div class="section-head">
-          <h3 class="section-title">Doa Inti Sa'i (Safa ↔ Marwah)</h3>
+          <h3 class="section-title">Doa Inti Sa'i (${isWanita ? 'Wanita' : 'Pria'})</h3>
           <div class="row">
             <button type="button" class="mini-icon-btn" id="cnt-font-dec" aria-label="Perkecil huruf Arab">A-</button>
             <button type="button" class="mini-icon-btn" id="cnt-font-inc" aria-label="Perbesar huruf Arab">A+</button>
@@ -165,12 +190,16 @@ export function renderCounter(container, nav) {
 
         <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
 
-        <div class="badge badge-gold">Di Antara 2 Lampu Hijau</div>
+        <div class="badge badge-gold">Di Antara 2 Lampu Hijau (${isWanita ? 'Tetap Berjalan Biasa' : 'Sunnah Lari Kecil'})</div>
         <div class="arabic">رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ</div>
         <div class="latin">Rabbigfir warḥam innaka antal-a‘azzul-akram.</div>
 
         <div class="sunnah-note">
-          <strong>Ingat Arah:</strong> Ganjil (1, 3, 5, 7) = Safa ➔ Marwah. Genap (2, 4, 6) = Marwah ➔ Safa. Berakhir di Marwah lalu Tahallul.
+          <strong>Ingat Arah:</strong> Ganjil (1, 3, 5, 7) = Safa ➔ Marwah. Genap (2, 4, 6) = Marwah ➔ Safa. ${
+            isWanita
+              ? 'Wanita tetap berjalan biasa di lampu hijau; selesai di Marwah lalu Tahallul (potong ± 1 ruas jari ujung rambut di tempat tertutup).'
+              : 'Pria sunnah lari kecil di lampu hijau jika aman; selesai di Marwah lalu Tahallul (cukur gundul/pendek merata).'
+          }
         </div>
       </div>
     `;

@@ -51,27 +51,57 @@ export const PRAYERS = [
     arabic: 'لَبَّيْكَ اللَّهُمَّ عُمْرَةً',
     latin: 'Labbaika Allāhumma ‘Umratan.',
     meaning: 'Aku penuhi panggilan-Mu ya Allah untuk menunaikan ibadah umroh.',
-    note: 'Sejak niat ini diucapkan, seluruh larangan Ihram resmi berlaku hingga selesai Tahallul. Aktifkan "Mode Ihram" di menu Panduan sebagai pengingat.',
+    noteByGender: {
+      pria: 'Pastikan sudah mandi sunnah, melepas seluruh pakaian berjahit, dan memakai 2 lembar kain ihram. Sejak niat ini diucapkan, larangan Ihram pria berlaku hingga Tahallul.',
+      wanita: 'Pastikan sudah mandi sunnah dan memakai pakaian syar\'i yang longgar serta nyaman (tidak harus putih), tanpa cadar ikat & tanpa sarung tangan. Sejak niat ini diucapkan, larangan Ihram berlaku hingga Tahallul.',
+    },
   },
   {
     id: 'miqat-isytirat',
     category: 'miqat',
-    title: 'Niat Isytirat (Opsional Jika Khawatir Halangan)',
-    subtitle: 'Untuk wanita khawatir haid atau jemaah yang sedang kurang sehat',
+    title: 'Niat Isytirat (Niat Bersyarat)',
+    subtitleByGender: {
+      pria: 'Opsional — jika sedang kurang sehat atau khawatir ada halangan darurat',
+      wanita: 'Sangat dianjurkan bagi wanita yang khawatir haid di tengah perjalanan umroh',
+    },
+    badgeByGender: {
+      wanita: 'Penting untuk Wanita',
+    },
     arabic: 'اللَّهُمَّ مَحِلِّي حَيْثُ حَبَسْتَنِي',
     latin: 'Allāhumma maḥillī ḥaitsu ḥabastanī.',
     meaning: 'Ya Allah, tempat tahallulku adalah di mana saja Engkau menahanku (jika ada halangan).',
-    note: 'Sunnah dibaca setelah niat umroh bagi yang khawatir terkena uzur/haid/sakit di tengah jalan, agar bisa bertahallul tanpa terkena dam jika benar-benar terhalang (HR. Bukhari & Muslim).',
+    noteByGender: {
+      pria: 'Sunnah diucapkan setelah niat umroh jika khawatir terkena sakit/uzur berat di tengah jalan agar bisa bertahallul tanpa terkena dam (HR. Bukhari & Muslim).',
+      wanita: 'Sunnah dibaca tepat setelah "Labbaika Allāhumma ‘Umratan" jika khawatir datang haid sebelum sempat Tawaf (dan jadwal pulang sudah dekat). Dengan niat ini, bila terpaksa tidak bisa menyelesaikan umroh, boleh bertahallul tanpa terkena dam (HR. Bukhari & Muslim).',
+    },
   },
   {
     id: 'miqat-talbiyah',
     category: 'miqat',
     title: 'Bacaan Talbiyah',
-    subtitle: 'Diperbanyak sejak Miqat hingga mulai Tawaf di Hajar Aswad',
+    subtitleByGender: {
+      pria: 'Diperbanyak dengan suara lantang & tenang sejak Miqat hingga mulai Tawaf',
+      wanita: 'Diperbanyak dengan suara lirih (cukup terdengar sendiri) sejak Miqat hingga mulai Tawaf',
+    },
     arabic: 'لَبَّيْكَ اللَّهُمَّ لَبَّيْكَ، لَبَّيْكَ لَا شَرِيكَ لَكَ لَبَّيْكَ، إِنَّ الْحَمْدَ وَالنِّعْمَةَ لَكَ وَالْمُلْكَ، لَا شَرِيكَ لَكَ',
     latin: 'Labbaikallāhumma labbaik, labbaika lā syarīka laka labbaik, innal-ḥamda wan-ni‘mata laka wal-mulk, lā syarīka lak.',
     meaning: 'Aku penuhi panggilan-Mu ya Allah, aku penuhi panggilan-Mu. Aku penuhi panggilan-Mu, tiada sekutu bagi-Mu, aku penuhi panggilan-Mu. Sesungguhnya segala puji, nikmat, dan kerajaan adalah milik-Mu. Tiada sekutu bagi-Mu.',
-    note: 'Pria mengeraskan suara dengan tenang; wanita membacanya lirih cukup didengar sendiri. Dihentikan begitu memulai Tawaf.',
+    noteByGender: {
+      pria: 'Pria disunnahkan mengeraskan suara Talbiyah (HR. Ibnu Majah & Ahmad) dengan penuh ketenangan, lalu dihentikan begitu memulai Tawaf di Hajar Aswad.',
+      wanita: 'Wanita membaca Talbiyah dengan suara lirih cukup didengar sendiri (tidak dikeraskan di hadapan non-mahram), lalu dihentikan begitu memulai Tawaf di Hajar Aswad.',
+    },
+  },
+  {
+    id: 'miqat-haid-wanita',
+    category: 'miqat',
+    onlyGender: 'wanita',
+    title: 'Panduan & Dzikir Jika Haid Saat di Tanah Suci',
+    subtitle: 'Tetap berpahala besar — jaga ketenangan hati',
+    badgeByGender: { wanita: 'Khusus Wanita' },
+    arabic: 'سُبْحَانَ اللَّهِ، وَالْحَمْدُ لِلَّهِ، وَلَا إِلَٰهَ إِلَّا اللَّهُ، وَاللَّهُ أَكْبَرُ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ',
+    latin: 'Subḥānallāh, wal-ḥamdulillāh, wa lā ilāha illallāh, wallāhu akbar, wa lā ḥaula wa lā quwwata illā billāh.',
+    meaning: 'Mahasuci Allah, segala puji bagi Allah, tiada sesembahan selain Allah, Allah Mahabesar, tiada daya dan kekuatan kecuali dengan pertolongan Allah.',
+    note: 'Jika haid sebelum Miqat: tetap mandi sunnah & niat Ihram di Miqat, lalu tunggu hingga suci di hotel Makkah baru mandi wajib dan melaksanakan Tawaf & Sa\'i. Selama haid tetap boleh memperbanyak dzikir, doa, shalawat, minum Zamzam, dan membaca Al-Qur\'an lewat HP/hafalan (tanpa menyentuh mushaf).',
   },
 
   // MASJID & KA'BAH
@@ -115,7 +145,10 @@ export const PRAYERS = [
     arabic: 'بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ',
     latin: 'Bismillāh, Allāhu Akbar.',
     meaning: 'Dengan nama Allah, Allah Mahabesar.',
-    note: 'Cukup melambaikan tangan kanan sekali ke arah Hajar Aswad tanpa mencium tangan setelahnya dan tanpa berdesak-desakan. Untuk putaran 1–7 tidak ada doa khusus yang wajib; bebas berdzikir, membaca Al-Qur\'an, atau membacakan Titipan Doa.',
+    noteByGender: {
+      pria: 'Sebelum mulai, lakukan Idhtiba\' (buka bahu kanan pada kain ihram) & sunnah Raml (jalan cepat langkah pendek) pada 3 putaran pertama jika aman. Lambaikan tangan kanan sekali ke arah Hajar Aswad tanpa mencium tangan.',
+      wanita: 'Wanita tidak melakukan idhtiba\' maupun jalan cepat (raml) — cukup berjalan tenang di semua 7 putaran, jaga jarak aman dari desakan, dan lambaikan tangan kanan ke arah Hajar Aswad tanpa perlu mendekat/mencium Hajar Aswad saat ramai.',
+    },
   },
   {
     id: 'tawaf-yamani',
@@ -135,7 +168,10 @@ export const PRAYERS = [
     arabic: 'وَاتَّخِذُوا مِنْ مَقَامِ إِبْرَاهِيمَ مُصَلًّى',
     latin: 'Wattakhiżū mim maqāmi Ibrāhīma muṣallā.',
     meaning: 'Dan jadikanlah sebagian Maqam Ibrahim tempat sholat.',
-    note: 'QS. Al-Baqarah: 125. Sholat sunnah 2 rakaat: rakaat 1 membaca Al-Kafirun, rakaat 2 membaca Al-Ikhlas. Jika area Maqam Ibrahim padat, sah dikerjakan di area mana saja di Masjidil Haram.',
+    noteByGender: {
+      pria: 'QS. Al-Baqarah: 125. Tutup kembali kedua bahu dengan kain ihram sebelum sholat! Sholat 2 rakaat: rakaat 1 Al-Kafirun, rakaat 2 Al-Ikhlas. Jika padat, sah sholat di area mana saja di Masjidil Haram.',
+      wanita: 'QS. Al-Baqarah: 125. Pilih tempat sholat yang aman dan tidak menghalangi arus jemaah Tawaf (boleh di area sholat wanita/belakang). Rakaat 1 membaca Al-Kafirun, rakaat 2 Al-Ikhlas.',
+    },
   },
   {
     id: 'tawaf-zamzam',
@@ -172,22 +208,34 @@ export const PRAYERS = [
   {
     id: 'sai-hijau',
     category: 'sai',
-    title: 'Di Antara Dua Lampu Hijau (Lari Kecil Pria)',
-    subtitle: 'Boleh berdoa bebas atau membaca doa yang diriwayatkan dari Ibnu Mas\'ud RA',
+    titleByGender: {
+      pria: 'Di Antara Dua Lampu Hijau (Lari Kecil)',
+      wanita: 'Di Antara Dua Lampu Hijau (Tetap Berjalan Biasa)',
+    },
+    subtitle: 'Doa pilihan dari riwayat Ibnu Mas\'ud RA saat melewati area lampu hijau',
     arabic: 'رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ',
     latin: 'Rabbigfir warḥam innaka antal-a‘azzul-akram.',
     meaning: 'Ya Tuhanku, ampunilah dan rahmatilah aku, sesungguhnya Engkau Maha Perkasa lagi Maha Pemurah.',
-    note: 'Di area lampu hijau, laki-laki disunnahkan berlari kecil (jika jalan lapang & aman); perempuan tetap berjalan biasa.',
+    noteByGender: {
+      pria: 'Di area antara 2 lampu hijau, pria disunnahkan berlari kecil (raml) selama jalan lapang dan tidak menyakiti jemaah lain.',
+      wanita: 'Wanita TIDAK disunnahkan berlari kecil di area lampu hijau — tetap berjalan normal dengan tenang sambil memperbanyak doa ini.',
+    },
   },
   {
     id: 'sai-tahallul',
     category: 'sai',
-    title: 'Tahallul (Penutup Umroh)',
+    titleByGender: {
+      pria: 'Tahallul Pria (Cukur Gundul / Pendek Merata)',
+      wanita: 'Tahallul Wanita (Potong Ujung Rambut ± 1 Ruas Jari)',
+    },
     subtitle: 'Dilakukan setelah selesai putaran ke-7 di Bukit Marwah',
     arabic: 'الْحَمْدُ لِلَّهِ الَّذِي بِنِعْمَتِهِ تَتِمُّ الصَّالِحَاتُ',
     latin: 'Alḥamdulillāhillażī bini‘matihī tatimmuṣ-ṣāliḥāt.',
     meaning: 'Segala puji bagi Allah yang dengan nikmat-Nya segala amal kebaikan menjadi sempurna.',
-    note: 'Pria: mencukur gundul (lebih utama) atau memendekkan rambut merata. Wanita: memotong ujung rambut ± 1 ruas jari (± 1–2 cm). Setelah ini semua larangan Ihram berakhir — matikan "Mode Ihram" di aplikasi!',
+    noteByGender: {
+      pria: 'Mencukur habis/gundul (halq) lebih utama (didoakan Nabi ﷺ 3x) atau memendekkan rambut merata di seluruh kepala (taqshir). Setelah Tahallul, semua larangan Ihram berakhir — matikan Mode Ihram di aplikasi!',
+      wanita: 'Kumpulkan ujung rambut lalu potong sepanjang ± 1 ruas jari (± 1–2 cm) — lakukan di tempat tertutup/kamar hotel agar aurat terjaga (wanita tidak mencukur gundul). Setelah ini semua larangan Ihram berakhir — matikan Mode Ihram!',
+    },
   },
 
   // MADINAH
@@ -195,21 +243,27 @@ export const PRAYERS = [
     id: 'madinah-nabi',
     category: 'madinah',
     title: 'Salam kepada Rasulullah ﷺ',
-    subtitle: 'Saat melewati Makam Nabi ﷺ di Masjid Nabawi dengan tenang & lirih',
+    subtitleByGender: {
+      pria: 'Masuk lewat Babussalam (Gate 1), ucapkan dengan tenang & lirih',
+      wanita: 'Diucapkan tenang & lirih dari area Raudhah/Masjid Nabawi',
+    },
     arabic: 'السَّلَامُ عَلَيْكَ يَا رَسُولَ اللَّهِ وَرَحْمَةُ اللَّهِ وَبَرَكَاتُهُ. أَشْهَدُ أَنَّكَ قَدْ بَلَّغْتَ الرِّسَالَةَ، وَأَدَّيْتَ الْأَمَانَةَ، وَنَصَحْتَ الْأُمَّةَ',
     latin: 'Assalāmu ‘alaika yā Rasūlallāh wa raḥmatullāhi wa barakātuh. Asyhadu annaka qad ballagtar-risālah, wa addaital-amānah, wa naṣaḥtal-ummah.',
     meaning: 'Semoga keselamatan, rahmat, dan keberkahan Allah tercurah kepadamu wahai Rasulullah. Aku bersaksi engkau telah menyampaikan risalah, menunaikan amanah, dan menasihati umat.',
-    note: 'Ucapkan dengan suara lirih dan penuh adab, lalu geser sedikit ke kanan untuk memberi salam kepada Abu Bakar RA dan Umar RA.',
+    noteByGender: {
+      pria: 'Masuk lewat Babussalam (Gate 1), ucapkan dengan suara lirih dan penuh adab, lalu geser sedikit ke kanan untuk salam kepada Abu Bakar RA dan Umar RA.',
+      wanita: 'Ziarah Raudhah wanita masuk melalui Gate 25 / Gate 37 sesuai jadwal aplikasi Nusuk. Cukup ucapkan salam dengan lirih dari dalam area masjid/Raudhah tanpa berdesakan.',
+    },
   },
   {
     id: 'madinah-sahabat',
     category: 'madinah',
     title: 'Salam kepada Abu Bakar RA & Umar RA',
-    subtitle: 'Bergeser sedikit ke kanan setelah memberi salam kepada Nabi ﷺ',
+    subtitle: 'Dibaca setelah memberi salam kepada Nabi ﷺ',
     arabic: 'السَّلَامُ عَلَيْكَ يَا أَبَا بَكْرٍ الصِّدِّيقَ. السَّلَامُ عَلَيْكَ يَا عُمَرَ بْنَ الْخَطَّابِ. رَضِيَ اللَّهُ عَنْكُمَا',
     latin: 'Assalāmu ‘alaika yā Abā Bakrin aṣ-Ṣiddīq. Assalāmu ‘alaika yā ‘Umarabnal-Khaṭṭāb. Raḍiyallāhu ‘ankumā.',
     meaning: 'Semoga keselamatan tercurah kepadamu wahai Abu Bakar Ash-Shiddiq. Semoga keselamatan tercurah kepadamu wahai Umar bin Khattab. Semoga Allah meridai kalian berdua.',
-    note: 'Saat ingin berdoa pribadi setelahnya, menghadaplah ke arah Kiblat (bukan ke kuburan).',
+    note: 'Saat ingin berdoa pribadi setelahnya, menghadaplah ke arah Kiblat (bukan ke arah makam).',
   },
 
   // DOA PILIHAN
@@ -264,3 +318,14 @@ export const PRAYERS = [
     note: 'HR. Abu Dawud & Ibnu Majah.',
   },
 ];
+
+export function resolvePrayerForGender(p, gender = 'pria') {
+  const g = gender === 'wanita' ? 'wanita' : 'pria';
+  return {
+    ...p,
+    title: p.titleByGender?.[g] || p.title,
+    subtitle: p.subtitleByGender?.[g] || p.subtitle,
+    note: p.noteByGender?.[g] || p.note,
+    badge: p.badgeByGender?.[g] || '',
+  };
+}
