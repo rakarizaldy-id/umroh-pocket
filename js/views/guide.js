@@ -1,6 +1,6 @@
 import { CHECKLIST_GROUPS, IHRAM_RULES, getUmrohPillars } from '../data/checklist.js';
 import { getState, updateState } from '../store.js';
-import { ICONS, escapeHTML, formatIDR, formatTimeAgo, openSheet, showToast, uid } from '../ui.js';
+import { ICONS, confirmSheet, escapeHTML, formatIDR, formatTimeAgo, openSheet, showToast, uid } from '../ui.js';
 
 let activeSub = 'itinerary'; // 'itinerary' | 'checklist' | 'ihram' | 'kurs'
 let checklistFilter = 'all';
@@ -13,11 +13,11 @@ export function setGuideSubTab(sub) {
 
 export function renderGuide(container, nav) {
   container.innerHTML = `
-    <div class="segmented" role="tablist">
-      <button type="button" class="seg-btn ${activeSub === 'itinerary' ? 'active' : ''}" data-gsub="itinerary">Itinerary</button>
-      <button type="button" class="seg-btn ${activeSub === 'checklist' ? 'active' : ''}" data-gsub="checklist">Checklist</button>
-      <button type="button" class="seg-btn ${activeSub === 'ihram' ? 'active' : ''}" data-gsub="ihram">Ihram</button>
-      <button type="button" class="seg-btn ${activeSub === 'kurs' ? 'active' : ''}" data-gsub="kurs">Kurs SAR</button>
+    <div class="segmented" role="tablist" aria-label="Menu panduan umroh">
+      <button type="button" role="tab" aria-selected="${activeSub === 'itinerary' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'itinerary' ? 'active' : ''}" data-gsub="itinerary">Itinerary</button>
+      <button type="button" role="tab" aria-selected="${activeSub === 'checklist' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'checklist' ? 'active' : ''}" data-gsub="checklist">Checklist</button>
+      <button type="button" role="tab" aria-selected="${activeSub === 'ihram' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'ihram' ? 'active' : ''}" data-gsub="ihram">Ihram</button>
+      <button type="button" role="tab" aria-selected="${activeSub === 'kurs' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'kurs' ? 'active' : ''}" data-gsub="kurs">Kurs SAR</button>
     </div>
     <div id="guide-body"></div>
   `;
@@ -49,7 +49,7 @@ function renderItinerary(body, rerender, nav) {
     <!-- Hotel Makkah & Madinah -->
     <section class="card mt-10">
       <div class="section-head">
-        <h3 class="section-title">Hotel Makkah & Madinah</h3>
+        <h2 class="section-title">Hotel Makkah & Madinah</h2>
         <button type="button" class="badge badge-danger" id="it-open-sos">Kartu Darurat</button>
       </div>
       <div class="list-stack">
@@ -64,7 +64,7 @@ function renderItinerary(body, rerender, nav) {
                   <button type="button" class="mini-icon-btn" data-edit-hotel="${city}" aria-label="Edit ${label}">${ICONS.edit}</button>
                 </div>
                 <div style="font-weight:800;font-size:15px;margin-top:6px;">${escapeHTML(h.name)}</div>
-                <div class="arabic" style="font-size:19px;margin:2px 0;line-height:1.5;">${escapeHTML(h.arabicName)}</div>
+                <div class="arabic" lang="ar" dir="rtl" style="font-size:19px;margin:2px 0;line-height:1.5;">${escapeHTML(h.arabicName)}</div>
                 <div class="small-muted">${escapeHTML(h.address)}${h.room ? ` • Kamar ${escapeHTML(h.room)}` : ''}</div>
               </div>
             `;
@@ -76,7 +76,7 @@ function renderItinerary(body, rerender, nav) {
     <!-- Kontak Penting -->
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Kontak Penting & Darurat</h3>
+        <h2 class="section-title">Kontak Penting & Darurat</h2>
         <button type="button" class="btn btn-soft btn-sm" id="btn-add-contact">${ICONS.plus} Kontak</button>
       </div>
       <div class="list-stack">
@@ -86,16 +86,16 @@ function renderItinerary(body, rerender, nav) {
             return `
               <div style="padding:11px 12px;border-radius:13px;background:var(--bg-subtle);border:1px solid var(--border);">
                 <div class="row-between">
-                  <div>
+                  <div style="min-width:0;">
                     <div class="small-muted" style="font-weight:700;">${escapeHTML(c.role)}</div>
                     <div style="font-weight:800;font-size:14.5px;">${escapeHTML(c.name)}</div>
                     ${c.phone ? `<div class="small-muted">Telp: ${escapeHTML(c.phone)}</div>` : ''}
                     ${c.whatsapp && c.whatsapp !== c.phone ? `<div class="small-muted">WA: ${escapeHTML(c.whatsapp)}</div>` : ''}
                   </div>
-                  <div class="row">
-                    ${c.phone ? `<a href="tel:${escapeHTML(c.phone)}" class="btn btn-primary btn-sm" aria-label="Telepon">${ICONS.phone}</a>` : ''}
-                    ${cleanWa && c.whatsapp ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener" class="btn btn-soft btn-sm">WA</a>` : ''}
-                    <button type="button" class="mini-icon-btn" data-edit-contact="${c.id}" aria-label="Edit kontak">${ICONS.edit}</button>
+                  <div class="row" style="flex-shrink:0;">
+                    ${c.phone ? `<a href="tel:${escapeHTML(c.phone)}" class="btn btn-primary btn-sm" aria-label="Telepon ${escapeHTML(c.name)}">${ICONS.phone}</a>` : ''}
+                    ${cleanWa && c.whatsapp ? `<a href="https://wa.me/${cleanWa}" target="_blank" rel="noopener" class="btn btn-soft btn-sm" aria-label="WhatsApp ${escapeHTML(c.name)}">WA</a>` : ''}
+                    <button type="button" class="mini-icon-btn" data-edit-contact="${c.id}" aria-label="Edit kontak ${escapeHTML(c.name)}">${ICONS.edit}</button>
                   </div>
                 </div>
               </div>
@@ -108,7 +108,7 @@ function renderItinerary(body, rerender, nav) {
     <!-- Jadwal Perjalanan -->
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Jadwal & Itinerary Harian</h3>
+        <h2 class="section-title">Jadwal & Itinerary Harian</h2>
         <button type="button" class="btn btn-primary btn-sm" id="btn-add-it">${ICONS.plus} Agenda</button>
       </div>
       <div class="list-stack">
@@ -116,8 +116,8 @@ function renderItinerary(body, rerender, nav) {
           .map(
             (item) => `
           <div class="check-item ${item.done ? 'done' : ''}">
-            <button type="button" class="check-box" data-it-toggle="${item.id}" aria-label="Tandai selesai">
-              ${item.done ? ICONS.check : ''}
+            <button type="button" class="check-box-btn" data-it-toggle="${item.id}" role="checkbox" aria-checked="${item.done ? 'true' : 'false'}" aria-label="Tandai selesai agenda ${escapeHTML(item.title)}">
+              <span class="check-box" aria-hidden="true">${item.done ? ICONS.check : ''}</span>
             </button>
             <div class="check-body" data-it-toggle="${item.id}" style="cursor:pointer;">
               <div class="check-title">
@@ -129,8 +129,8 @@ function renderItinerary(body, rerender, nav) {
               ${item.note ? `<div class="small-muted" style="margin-top:2px;">${escapeHTML(item.note)}</div>` : ''}
             </div>
             <div class="item-actions">
-              <button type="button" class="mini-icon-btn" data-it-edit="${item.id}" aria-label="Edit">${ICONS.edit}</button>
-              <button type="button" class="mini-icon-btn danger" data-it-del="${item.id}" aria-label="Hapus">${ICONS.trash}</button>
+              <button type="button" class="mini-icon-btn" data-it-edit="${item.id}" aria-label="Edit agenda ${escapeHTML(item.title)}">${ICONS.edit}</button>
+              <button type="button" class="mini-icon-btn danger" data-it-del="${item.id}" aria-label="Hapus agenda ${escapeHTML(item.title)}">${ICONS.trash}</button>
             </div>
           </div>
         `
@@ -174,12 +174,21 @@ function renderItinerary(body, rerender, nav) {
   body.querySelectorAll('[data-it-del]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.itDel;
-      updateState((prev) => ({
-        ...prev,
-        itinerary: prev.itinerary.filter((x) => x.id !== id),
-      }));
-      showToast('Agenda dihapus');
-      rerender();
+      const item = getState().itinerary.find((x) => x.id === id);
+      if (!item) return;
+      confirmSheet({
+        title: 'Hapus Agenda?',
+        messageHTML: `Hapus agenda <strong>${escapeHTML(item.title)}</strong> dari itinerary?`,
+        confirmLabel: 'Ya, Hapus',
+        onConfirm() {
+          updateState((prev) => ({
+            ...prev,
+            itinerary: prev.itinerary.filter((x) => x.id !== id),
+          }));
+          showToast('Agenda dihapus');
+          rerender();
+        },
+      });
     });
   });
 }
@@ -197,7 +206,7 @@ function openHotelForm(city, rerender) {
         </div>
         <div class="field">
           <label for="hf-arab">Nama Hotel (Tulisan Arab — untuk Kartu Darurat)</label>
-          <input id="hf-arab" class="input" dir="rtl" value="${escapeHTML(h.arabicName)}" placeholder="فندق بولمان زمزم مكة" />
+          <input id="hf-arab" class="input" lang="ar" dir="rtl" value="${escapeHTML(h.arabicName)}" placeholder="فندق بولمان زمزم مكة" />
         </div>
         <div class="field">
           <label for="hf-addr">Alamat / Area / Patokan Pintu</label>
@@ -374,24 +383,24 @@ function renderChecklist(body, rerender) {
     <section class="card mt-10">
       <div class="row-between">
         <div>
-          <div class="section-title">Checklist Persiapan (${gender === 'wanita' ? 'Wanita' : 'Pria'})</div>
+          <h2 class="section-title">Checklist Persiapan (${gender === 'wanita' ? 'Wanita' : 'Pria'})</h2>
           <div class="small-muted">${done} dari ${items.length} item sudah siap</div>
         </div>
         <span class="badge badge-success">${pct}%</span>
       </div>
-      <div class="progress-track mt-10">
+      <div class="progress-track mt-10" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres checklist persiapan">
         <div class="progress-fill" style="width:${pct}%"></div>
       </div>
       <div class="row mt-14">
         <button type="button" class="btn btn-primary btn-sm" id="btn-add-chk" style="flex:1">${ICONS.plus} Tambah Barang</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-chk">Ulang Centang</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-chk" ${done === 0 ? 'disabled' : ''}>Ulang Centang</button>
       </div>
     </section>
 
-    <div class="chip-row mt-10">
-      <button type="button" class="chip ${checklistFilter === 'all' ? 'active' : ''}" data-cflt="all">Semua</button>
+    <div class="chip-row mt-10" role="group" aria-label="Filter kelompok barang">
+      <button type="button" class="chip ${checklistFilter === 'all' ? 'active' : ''}" data-cflt="all" aria-pressed="${checklistFilter === 'all' ? 'true' : 'false'}">Semua</button>
       ${CHECKLIST_GROUPS.map(
-        (g) => `<button type="button" class="chip ${checklistFilter === g.id ? 'active' : ''}" data-cflt="${g.id}">${escapeHTML(g.title.split(' (')[0])}</button>`
+        (g) => `<button type="button" class="chip ${checklistFilter === g.id ? 'active' : ''}" data-cflt="${g.id}" aria-pressed="${checklistFilter === g.id ? 'true' : 'false'}">${escapeHTML(g.title.split(' (')[0])}</button>`
       ).join('')}
     </div>
 
@@ -410,13 +419,13 @@ function renderChecklist(body, rerender) {
                 .map(
                   (item) => `
                 <div class="check-item ${item.done ? 'done' : ''}">
-                  <button type="button" class="check-box" data-ctog="${item.id}" aria-label="Centang item">
-                    ${item.done ? ICONS.check : ''}
+                  <button type="button" class="check-box-btn" data-ctog="${item.id}" role="checkbox" aria-checked="${item.done ? 'true' : 'false'}" aria-label="Centang ${escapeHTML(item.text)}">
+                    <span class="check-box" aria-hidden="true">${item.done ? ICONS.check : ''}</span>
                   </button>
                   <div class="check-body" data-ctog="${item.id}" style="cursor:pointer;">
                     <div class="check-text">${escapeHTML(item.text)}</div>
                   </div>
-                  ${item.custom ? `<button type="button" class="mini-icon-btn danger" data-cdel="${item.id}" aria-label="Hapus">${ICONS.trash}</button>` : ''}
+                  ${item.custom ? `<button type="button" class="mini-icon-btn danger" data-cdel="${item.id}" aria-label="Hapus ${escapeHTML(item.text)}">${ICONS.trash}</button>` : ''}
                 </div>
               `
                 )
@@ -458,12 +467,20 @@ function renderChecklist(body, rerender) {
   });
 
   body.querySelector('#btn-reset-chk')?.addEventListener('click', () => {
-    updateState((prev) => ({
-      ...prev,
-      checklist: prev.checklist.map((i) => ({ ...i, done: false })),
-    }));
-    showToast('Semua centang checklist diulang');
-    rerender();
+    if (done === 0) return;
+    confirmSheet({
+      title: 'Ulang Semua Centang?',
+      messageHTML: `Saat ini ada <strong>${done} item</strong> yang sudah dicentang. Yakin ingin mengosongkan semua centang checklist?`,
+      confirmLabel: 'Ya, Ulang Centang',
+      onConfirm() {
+        updateState((prev) => ({
+          ...prev,
+          checklist: prev.checklist.map((i) => ({ ...i, done: false })),
+        }));
+        showToast('Semua centang checklist diulang');
+        rerender();
+      },
+    });
   });
 
   body.querySelector('#btn-add-chk')?.addEventListener('click', () => {
@@ -519,7 +536,7 @@ function renderIhram(body, rerender, nav) {
     <section class="card mt-10" style="${s.ihramActive ? 'border:2px solid var(--gold);background:var(--gold-soft);' : ''}">
       <div class="row-between">
         <div>
-          <div class="section-title">Mode Sedang Berihram (${isWanita ? 'Wanita' : 'Pria'})</div>
+          <h2 class="section-title">Mode Sedang Berihram (${isWanita ? 'Wanita' : 'Pria'})</h2>
           <div class="muted">
             ${
               s.ihramActive
@@ -528,16 +545,16 @@ function renderIhram(body, rerender, nav) {
             }
           </div>
         </div>
-        <button type="button" class="badge badge-gold" id="ihram-switch-gender">${isWanita ? 'Wanita' : 'Pria'} ⇄</button>
+        <button type="button" class="badge badge-gold" id="ihram-switch-gender" aria-label="Ganti profil jemaah (saat ini ${isWanita ? 'Wanita' : 'Pria'})">${isWanita ? 'Wanita' : 'Pria'} ⇄</button>
       </div>
-      <button type="button" class="btn ${s.ihramActive ? 'btn-gold' : 'btn-primary'} btn-block mt-14" id="btn-toggle-ihram">
+      <button type="button" class="btn ${s.ihramActive ? 'btn-gold' : 'btn-primary'} btn-block mt-14" id="btn-toggle-ihram" aria-pressed="${s.ihramActive ? 'true' : 'false'}">
         ${s.ihramActive ? 'Selesai Tahallul (Matikan Mode Ihram)' : 'Aktifkan Mode Ihram (Mulai dari Miqat)'}
       </button>
     </section>
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Urutan 4 Rukun Umroh (${isWanita ? 'Wanita' : 'Pria'})</h3>
+        <h2 class="section-title">Urutan 4 Rukun Umroh (${isWanita ? 'Wanita' : 'Pria'})</h2>
         <span class="badge">Wajib Berurutan</span>
       </div>
       <div class="list-stack">
@@ -545,7 +562,7 @@ function renderIhram(body, rerender, nav) {
           .map(
             (p) => `
           <div style="display:flex;gap:11px;align-items:flex-start;padding:10px;border-radius:12px;background:var(--bg-subtle);">
-            <div style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">${p.step}</div>
+            <div aria-hidden="true" style="width:28px;height:28px;border-radius:50%;background:var(--primary);color:var(--primary-contrast);display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">${p.step}</div>
             <div>
               <div style="font-weight:800;font-size:14px;">${escapeHTML(p.title)}</div>
               <div class="muted" style="font-size:12.5px;margin-top:2px;">${escapeHTML(p.desc)}</div>
@@ -559,7 +576,7 @@ function renderIhram(body, rerender, nav) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title" style="color:var(--danger);">Larangan Khusus ${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'}</h3>
+        <h2 class="section-title" style="color:var(--danger);">Larangan Khusus ${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'}</h2>
         <span class="badge badge-danger">Wajib Diingat</span>
       </div>
       <div class="list-stack">
@@ -575,7 +592,7 @@ function renderIhram(body, rerender, nav) {
           .join('')}
       </div>
 
-      <h4 class="section-title mt-14" style="margin-bottom:8px;">Larangan Ihram Umum (Semua Jemaah)</h4>
+      <h3 class="section-title mt-14" style="margin-bottom:8px;">Larangan Ihram Umum (Semua Jemaah)</h3>
       <div class="list-stack">
         ${IHRAM_RULES.all
           .map(
@@ -592,7 +609,7 @@ function renderIhram(body, rerender, nav) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title" style="color:var(--success);">Yang Boleh Dilakukan (${isWanita ? 'Wanita' : 'Pria'})</h3>
+        <h2 class="section-title" style="color:var(--success);">Yang Boleh Dilakukan (${isWanita ? 'Wanita' : 'Pria'})</h2>
       </div>
       <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:13.5px;color:var(--text-secondary);">
         ${allowedList.map((a) => `<li>${escapeHTML(a)}</li>`).join('')}
@@ -627,7 +644,7 @@ function renderKurs(body, rerender) {
   body.innerHTML = `
     <section class="card mt-10">
       <div class="section-head">
-        <h3 class="section-title">Konverter Riyal Saudi ↔ Rupiah</h3>
+        <h2 class="section-title">Konverter Riyal Saudi ↔ Rupiah</h2>
         <span class="badge">100% Offline</span>
       </div>
 
@@ -641,7 +658,7 @@ function renderKurs(body, rerender) {
         <input id="k-idr" type="number" inputmode="numeric" class="input currency-big" value="${Math.round(50 * rate)}" min="0" />
       </div>
 
-      <div style="text-align:center;font-size:14px;font-weight:700;color:var(--primary);" id="k-readable">
+      <div style="text-align:center;font-size:14px;font-weight:700;color:var(--primary);" id="k-readable" aria-live="polite">
         50 SAR ≈ Rp ${formatIDR(50 * rate)}
       </div>
 
@@ -652,11 +669,11 @@ function renderKurs(body, rerender) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Atur Kurs Patokan</h3>
+        <h2 class="section-title">Atur Kurs Patokan</h2>
       </div>
       <p class="muted" style="margin-top:0;">Sesuaikan kurs dengan nilai tukar saat berangkat agar hitungan belanja oleh-oleh akurat tanpa internet.</p>
       <div class="row">
-        <span style="font-weight:700;white-space:nowrap;">1 SAR = Rp</span>
+        <label for="k-rate" style="font-weight:700;white-space:nowrap;">1 SAR = Rp</label>
         <input id="k-rate" type="number" inputmode="numeric" class="input" value="${rate}" min="1000" step="50" style="flex:1;" />
         <button type="button" class="btn btn-primary btn-sm" id="btn-save-rate">Simpan</button>
       </div>
@@ -664,7 +681,7 @@ function renderKurs(body, rerender) {
 
     <section class="card mt-14">
       <div class="section-head">
-        <h3 class="section-title">Referensi Harga Umum (Perkiraan)</h3>
+        <h2 class="section-title">Referensi Harga Umum (Perkiraan)</h2>
       </div>
       <div class="list-stack" style="font-size:13.5px;">
         <div class="row-between"><span>Makan cepat (AlBaik / Nasi Bukhari)</span><strong>15 – 30 SAR</strong></div>
@@ -681,20 +698,21 @@ function renderKurs(body, rerender) {
   const readEl = body.querySelector('#k-readable');
 
   const syncFromSar = (val) => {
+    const safeVal = Math.max(0, val);
     const r = getState().sarRate;
-    const idr = Math.round(val * r);
+    const idr = Math.round(safeVal * r);
     idrEl.value = idr;
-    readEl.textContent = `${val} SAR ≈ Rp ${formatIDR(idr)}`;
+    readEl.textContent = `${safeVal} SAR ≈ Rp ${formatIDR(idr)}`;
   };
 
   sarEl?.addEventListener('input', () => {
-    const val = parseFloat(sarEl.value) || 0;
+    const val = Math.max(0, parseFloat(sarEl.value) || 0);
     syncFromSar(val);
   });
 
   idrEl?.addEventListener('input', () => {
     const r = getState().sarRate;
-    const idr = parseFloat(idrEl.value) || 0;
+    const idr = Math.max(0, parseFloat(idrEl.value) || 0);
     const sar = r ? +(idr / r).toFixed(2) : 0;
     sarEl.value = sar;
     readEl.textContent = `${sar} SAR ≈ Rp ${formatIDR(idr)}`;

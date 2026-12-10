@@ -1,4 +1,4 @@
-import { getState, updateState, exportBackupJSON, importBackupJSON } from '../store.js';
+import { getState, exportBackupJSON, importBackupJSON } from '../store.js';
 import { ICONS, escapeHTML, formatIDR, formatTimeAgo, openSheet, showToast } from '../ui.js';
 
 export function renderHome(container, nav) {
@@ -9,6 +9,7 @@ export function renderHome(container, nav) {
   const visibleChecklist = s.checklist.filter((c) => !c.gender || c.gender === 'all' || c.gender === gender);
   const checkDone = visibleChecklist.filter((c) => c.done).length;
   const checkTotal = visibleChecklist.length;
+  const checkPct = checkTotal ? Math.round((checkDone / checkTotal) * 100) : 0;
   const nextItinerary = s.itinerary.find((i) => !i.done);
   const gateText = s.places.gatePin.gate
     ? `${s.places.gatePin.mosque === 'Masjid Nabawi' ? 'Nabawi' : 'Haram'} • ${s.places.gatePin.gate}`
@@ -20,7 +21,7 @@ export function renderHome(container, nav) {
     <section class="card card-hero">
       <div class="row-between" style="margin-bottom:4px;">
         <div class="hero-eyebrow" style="margin-bottom:0;">Pendamping Umroh Offline</div>
-        <button type="button" id="home-switch-gender" style="padding:4px 10px;border-radius:999px;background:rgba(255,255,255,0.16);color:#F6D88C;font-size:11.5px;font-weight:700;border:1px solid rgba(246,216,140,0.35);">
+        <button type="button" id="home-switch-gender" class="home-gender-pill" aria-label="Ganti profil jemaah (saat ini ${isWanita ? 'Wanita' : 'Pria'})">
           ${isWanita ? 'Jemaah Wanita' : 'Jemaah Pria'} ⇄
         </button>
       </div>
@@ -30,10 +31,10 @@ export function renderHome(container, nav) {
         <button type="button" class="btn btn-gold btn-sm" id="home-go-counter" style="flex:1">
           Mulai ${activeModeLabel} (${activeCount}/7)
         </button>
-        <button type="button" class="btn btn-sm" id="home-go-rezeki" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28)">
+        <button type="button" class="btn btn-sm hero-ghost-btn" id="home-go-rezeki">
           Doa Rezeki
         </button>
-        <button type="button" class="btn btn-sm" id="home-open-sos" style="background:rgba(255,255,255,0.16);color:#fff;border:1px solid rgba(255,255,255,0.28)">
+        <button type="button" class="btn btn-sm hero-ghost-btn" id="home-open-sos">
           Hotel
         </button>
       </div>
@@ -44,7 +45,7 @@ export function renderHome(container, nav) {
         ? `
       <div class="install-banner" id="home-install-banner">
         <div>
-          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Pasang Shortcut (Tanpa Safari)</div>
+          <div style="font-weight:800;font-size:13.5px;color:var(--primary);">Pasang Shortcut (Tanpa Browser)</div>
           <div class="small-muted">Jadikan ikon di Layar Utama agar tampil fullscreen & 100% offline.</div>
         </div>
         <button type="button" class="btn btn-primary btn-sm" id="home-install-btn" style="flex-shrink:0;">Pasang</button>
@@ -57,20 +58,20 @@ export function renderHome(container, nav) {
       <div class="ihram-banner" id="home-ihram-banner">
         <div>
           <div style="font-weight:800;font-size:13.5px;">Mode Sedang Berihram Aktif (${isWanita ? 'Wanita' : 'Pria'})</div>
-          <div style="font-size:12px;opacity:0.9;">${
+          <div style="font-size:12px;opacity:0.95;">${
             isWanita
               ? 'Ingat larangan parfum, potong rambut/kuku, cadar ikat (niqab) & sarung tangan.'
               : 'Ingat larangan parfum, potong rambut/kuku, pakaian berjahit, peci & sepatu tertutup.'
           }</div>
         </div>
-        <button type="button" class="btn btn-sm" id="home-ihram-btn" style="background:var(--gold);color:#fff;flex-shrink:0;">Panduan</button>
+        <button type="button" class="btn btn-gold btn-sm" id="home-ihram-btn" style="flex-shrink:0;">Panduan</button>
       </div>
     ` : ''}
 
-    <section class="quick-grid">
+    <section class="quick-grid" aria-label="Pintasan utama">
       <button type="button" class="quick-tile" data-nav="counter">
         <div class="quick-tile-top">
-          <div class="quick-icon">${ICONS.counter}</div>
+          <div class="quick-icon" aria-hidden="true">${ICONS.counter}</div>
           <span class="badge">${activeCount}/7</span>
         </div>
         <div class="quick-tile-title">Tawaf & Sa'i</div>
@@ -79,7 +80,7 @@ export function renderHome(container, nav) {
 
       <button type="button" class="quick-tile" data-nav="prayers">
         <div class="quick-tile-top">
-          <div class="quick-icon gold">${ICONS.prayers}</div>
+          <div class="quick-icon gold" aria-hidden="true">${ICONS.prayers}</div>
           <span class="badge badge-gold">${pendingDoa} tersisa</span>
         </div>
         <div class="quick-tile-title">Titipan & Doa</div>
@@ -88,7 +89,7 @@ export function renderHome(container, nav) {
 
       <button type="button" class="quick-tile" data-nav="places">
         <div class="quick-tile-top">
-          <div class="quick-icon">${ICONS.places}</div>
+          <div class="quick-icon" aria-hidden="true">${ICONS.places}</div>
           <span class="badge">${s.places.photos.length} foto</span>
         </div>
         <div class="quick-tile-title">Pintu & Sandal</div>
@@ -97,7 +98,7 @@ export function renderHome(container, nav) {
 
       <button type="button" class="quick-tile" data-nav="guide:itinerary">
         <div class="quick-tile-top">
-          <div class="quick-icon danger">${ICONS.phone}</div>
+          <div class="quick-icon danger" aria-hidden="true">${ICONS.phone}</div>
           <span class="badge badge-danger">Hotel & Kontak</span>
         </div>
         <div class="quick-tile-title">Itinerary & Hotel</div>
@@ -108,15 +109,15 @@ export function renderHome(container, nav) {
     <!-- Quick SAR to IDR -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Cek Cepat Kurs Riyal (Offline)</h3>
+        <h2 class="section-title">Cek Cepat Kurs Riyal (Offline)</h2>
         <button type="button" class="badge" id="home-go-kurs">Buka Kalkulator</button>
       </div>
       <div class="row">
         <div style="flex:1">
           <input type="number" inputmode="decimal" id="home-sar-input" class="input" value="10" min="0" placeholder="SAR" aria-label="Nominal SAR" />
         </div>
-        <div style="font-weight:800;color:var(--text-secondary);">SAR =</div>
-        <div style="flex:1.4;font-size:18px;font-weight:800;color:var(--primary);text-align:right;" id="home-idr-out">
+        <div style="font-weight:800;color:var(--text-secondary);" aria-hidden="true">SAR =</div>
+        <div style="flex:1.4;font-size:18px;font-weight:800;color:var(--primary);text-align:right;" id="home-idr-out" aria-live="polite">
           Rp ${formatIDR(10 * s.sarRate)}
         </div>
       </div>
@@ -126,7 +127,7 @@ export function renderHome(container, nav) {
     <!-- Next Itinerary & Packing Progress -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Agenda Terdekat</h3>
+        <h2 class="section-title">Agenda Terdekat</h2>
         <button type="button" class="badge" data-nav="guide:itinerary">Lihat Semua</button>
       </div>
       ${nextItinerary ? `
@@ -143,11 +144,11 @@ export function renderHome(container, nav) {
 
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Kesiapan Koper & Persiapan</h3>
-        <button type="button" class="badge" data-nav="guide:checklist">${checkDone}/${checkTotal}</button>
+        <h2 class="section-title">Kesiapan Koper & Persiapan</h2>
+        <button type="button" class="badge" data-nav="guide:checklist" aria-label="Buka checklist: ${checkDone} dari ${checkTotal} selesai">${checkDone}/${checkTotal}</button>
       </div>
-      <div class="progress-track">
-        <div class="progress-fill" style="width:${checkTotal ? Math.round((checkDone / checkTotal) * 100) : 0}%"></div>
+      <div class="progress-track" role="progressbar" aria-valuenow="${checkPct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres kesiapan koper">
+        <div class="progress-fill" style="width:${checkPct}%"></div>
       </div>
       <div class="row-between mt-10">
         <span class="small-muted">
@@ -176,7 +177,7 @@ export function renderHome(container, nav) {
   const sarInput = container.querySelector('#home-sar-input');
   const idrOut = container.querySelector('#home-idr-out');
   sarInput?.addEventListener('input', () => {
-    const val = parseFloat(sarInput.value) || 0;
+    const val = Math.max(0, parseFloat(sarInput.value) || 0);
     idrOut.textContent = `Rp ${formatIDR(val * getState().sarRate)}`;
   });
 
@@ -192,9 +193,9 @@ export function openBackupSheet(nav) {
       </p>
       <div class="list-stack">
         <button type="button" class="btn btn-primary btn-block" id="btn-export-json">Unduh File Cadangan (.json)</button>
-        <label class="btn btn-ghost btn-block" style="cursor:pointer;">
+        <label class="btn btn-ghost btn-block file-btn">
           Pulihkan dari File Cadangan (.json)
-          <input type="file" accept="application/json,.json" id="input-import-json" class="hidden" />
+          <input type="file" accept="application/json,.json" id="input-import-json" class="sr-only" />
         </label>
       </div>
       <div class="sunnah-note mt-14">
@@ -223,10 +224,12 @@ export function openBackupSheet(nav) {
         try {
           const text = await file.text();
           importBackupJSON(text);
+          nav.syncAppearance();
           showToast('Data berhasil dipulihkan');
           close();
           nav.rerender();
         } catch (err) {
+          e.target.value = '';
           showToast(err.message || 'Gagal membaca file cadangan');
         }
       });

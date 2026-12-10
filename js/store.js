@@ -3,12 +3,14 @@ import { DEFAULT_CHECKLIST } from './data/checklist.js';
 const STORAGE_KEY = 'umroh_pocket_state_v1';
 const DB_NAME = 'umroh_pocket_media_v1';
 const PHOTO_STORE = 'photos';
+const VALID_THEMES = new Set(['light', 'dark', 'sun']);
+const VALID_GENDERS = new Set(['pria', 'wanita']);
 
 export function getDefaultState() {
   return {
     gender: null, // null (show onboarding) | 'pria' | 'wanita'
     theme: 'light', // 'light' | 'dark' | 'sun'
-    arabicScale: 1, // 0.9 | 1 | 1.15 | 1.3
+    arabicScale: 1, // 0.85 .. 1.45
     soundEnabled: true,
     tapGuardEnabled: true,
     ihramActive: false,
@@ -101,17 +103,41 @@ const listeners = new Set();
 function deepMergeDefaults(defaults, saved) {
   if (!saved || typeof saved !== 'object') return defaults;
   const out = { ...defaults, ...saved };
-  out.counter = { ...defaults.counter, ...(saved.counter || {}) };
+
+  // Sanitize scalar preferences
+  out.theme = VALID_THEMES.has(out.theme) ? out.theme : defaults.theme;
+  out.gender = VALID_GENDERS.has(out.gender) ? out.gender : null;
+  const parsedScale = Number(out.arabicScale);
+  out.arabicScale = Number.isFinite(parsedScale)
+    ? Math.min(1.45, Math.max(0.85, Number(parsedScale.toFixed(2))))
+    : defaults.arabicScale;
+  const parsedRate = Number(out.sarRate);
+  out.sarRate = Number.isFinite(parsedRate) && parsedRate >= 100
+    ? Math.round(parsedRate)
+    : defaults.sarRate;
+
+  const rawCounter = saved.counter && typeof saved.counter === 'object' ? saved.counter : {};
+  out.counter = {
+    ...defaults.counter,
+    ...rawCounter,
+    mode: rawCounter.mode === 'sai' ? 'sai' : 'tawaf',
+    tawaf: Math.min(7, Math.max(0, Math.round(Number(rawCounter.tawaf) || 0))),
+    sai: Math.min(7, Math.max(0, Math.round(Number(rawCounter.sai) || 0))),
+  };
+
   out.places = {
     ...defaults.places,
-    ...(saved.places || {}),
+    ...(saved.places && typeof saved.places === 'object' ? saved.places : {}),
+    activeCity: saved.places?.activeCity === 'madinah' ? 'madinah' : 'makkah',
     gatePin: { ...defaults.places.gatePin, ...(saved.places?.gatePin || {}) },
     photos: Array.isArray(saved.places?.photos) ? saved.places.photos : [],
   };
+
   out.hotels = {
     makkah: { ...defaults.hotels.makkah, ...(saved.hotels?.makkah || {}) },
     madinah: { ...defaults.hotels.madinah, ...(saved.hotels?.madinah || {}) },
   };
+
   if (!Array.isArray(out.titipan)) out.titipan = defaults.titipan;
   if (!Array.isArray(out.contacts)) {
     out.contacts = defaults.contacts;
@@ -153,6 +179,7 @@ function deepMergeDefaults(defaults, saved) {
       else out.contacts.push(waContact);
     }
   }
+
   if (!Array.isArray(out.checklist)) {
     out.checklist = defaults.checklist;
   } else {
@@ -163,9 +190,12 @@ function deepMergeDefaults(defaults, saved) {
       const prev = savedById.get(d.id);
       return prev ? { ...d, done: Boolean(prev.done) } : { ...d };
     });
-    const customItems = out.checklist.filter((item) => item.custom || (!defaultIds.has(item.id) && !['c8', 'c15', 'c16', 'c20', 'c21'].includes(item.id)));
+    const customItems = out.checklist.filter(
+      (item) => item.custom || (!defaultIds.has(item.id) && !['c8', 'c15', 'c16', 'c20', 'c21'].includes(item.id))
+    );
     out.checklist = [...customItems, ...mergedDefaults];
   }
+
   if (!Array.isArray(out.itinerary)) out.itinerary = defaults.itinerary;
   return out;
 }
@@ -227,11 +257,16 @@ export function importBackupJSON(jsonText) {
 
 /* ===========================
    IndexedDB Offline Photo Store
+   (Singleton connection — prevents handle leaks)
    =========================== */
 
+let mediaDBPromise = null;
+
 function openMediaDB() {
-  return new Promise((resolve, reject) => {
+  if (mediaDBPromise) return mediaDBPromise;
+  mediaDBPromise = new Promise((resolve, reject) => {
     if (!('indexedDB' in window)) {
+      mediaDBPromise = null;
       reject(new Error('IndexedDB tidak tersedia'));
       return;
     }
@@ -242,9 +277,23 @@ function openMediaDB() {
         db.createObjectStore(PHOTO_STORE, { keyPath: 'id' });
       }
     };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => reject(req.error);
+    req.onsuccess = () => {
+      const db = req.result;
+      db.onclose = () => {
+        mediaDBPromise = null;
+      };
+      db.onversionchange = () => {
+        db.close();
+        mediaDBPromise = null;
+      };
+      resolve(db);
+    };
+    req.onerror = () => {
+      mediaDBPromise = null;
+      reject(req.error);
+    };
   });
+  return mediaDBPromise;
 }
 
 export function compressImageFile(file, maxSize = 1100, quality = 0.78) {

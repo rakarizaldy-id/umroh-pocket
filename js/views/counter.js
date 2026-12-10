@@ -1,36 +1,59 @@
 import { getState, updateState } from '../store.js';
 import { feedbackTap, feedbackUndo, feedbackComplete } from '../haptics.js';
-import { ICONS, escapeHTML, openSheet, showToast } from '../ui.js';
+import { ICONS, confirmSheet, escapeHTML, openSheet, showToast } from '../ui.js';
 
 let lastTapAt = 0;
 let wakeLockSentinel = null;
 let wakeLockWanted = false;
 
-async function toggleWakeLock(btn) {
+function syncWakeLockUI() {
+  const btn = document.getElementById('toggle-wakelock');
+  if (!btn) return;
+  const isOn = Boolean(wakeLockSentinel);
+  btn.classList.toggle('on', isOn);
+  btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+}
+
+async function acquireWakeLock() {
+  const sentinel = await navigator.wakeLock.request('screen');
+  wakeLockSentinel = sentinel;
+  sentinel.addEventListener(
+    'release',
+    () => {
+      if (wakeLockSentinel === sentinel) {
+        wakeLockSentinel = null;
+        syncWakeLockUI();
+      }
+    },
+    { once: true }
+  );
+  syncWakeLockUI();
+  return sentinel;
+}
+
+async function toggleWakeLock() {
   if (!('wakeLock' in navigator)) {
     showToast('Layar tetap nyala didukung iOS 16.4+ Safari');
     return;
   }
   if (wakeLockSentinel) {
-    try {
-      await wakeLockSentinel.release();
-    } catch {}
+    const prev = wakeLockSentinel;
     wakeLockSentinel = null;
     wakeLockWanted = false;
-    btn?.classList.remove('on');
+    try {
+      await prev.release();
+    } catch {}
+    syncWakeLockUI();
     showToast('Layar kembali normal (auto-sleep)');
     return;
   }
   try {
-    wakeLockSentinel = await navigator.wakeLock.request('screen');
     wakeLockWanted = true;
-    btn?.classList.add('on');
+    await acquireWakeLock();
     showToast('Layar tetap menyala selama ibadah');
-    wakeLockSentinel.addEventListener('release', () => {
-      wakeLockSentinel = null;
-      btn?.classList.remove('on');
-    });
   } catch {
+    wakeLockWanted = false;
+    syncWakeLockUI();
     showToast('Tidak dapat mengaktifkan Layar Nyala');
   }
 }
@@ -38,7 +61,7 @@ async function toggleWakeLock(btn) {
 document.addEventListener('visibilitychange', async () => {
   if (wakeLockWanted && document.visibilityState === 'visible' && 'wakeLock' in navigator && !wakeLockSentinel) {
     try {
-      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      await acquireWakeLock();
     } catch {}
   }
 });
@@ -145,9 +168,9 @@ export function renderCounter(container, nav) {
 
   const corePrayersHTML = mode === 'tawaf'
     ? `
-      <div class="card">
+      <section class="card">
         <div class="section-head">
-          <h3 class="section-title">Doa Inti Tawaf (${isWanita ? 'Wanita' : 'Pria'})</h3>
+          <h2 class="section-title">Doa Inti Tawaf (${isWanita ? 'Wanita' : 'Pria'})</h2>
           <div class="row">
             <button type="button" class="mini-icon-btn" id="cnt-font-dec" aria-label="Perkecil huruf Arab">A-</button>
             <button type="button" class="mini-icon-btn" id="cnt-font-inc" aria-label="Perbesar huruf Arab">A+</button>
@@ -155,13 +178,13 @@ export function renderCounter(container, nav) {
         </div>
 
         <div class="badge">Sejajar Hajar Aswad (Awal Tiap Putaran)</div>
-        <div class="arabic">بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ</div>
+        <div class="arabic" lang="ar" dir="rtl">بِسْمِ اللَّهِ، اللَّهُ أَكْبَرُ</div>
         <div class="latin">Bismillāh, Allāhu Akbar.</div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
 
         <div class="badge badge-gold">Antara Rukun Yamani & Hajar Aswad</div>
-        <div class="arabic">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
+        <div class="arabic" lang="ar" dir="rtl">رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ</div>
         <div class="latin">Rabbanā ātinā fid-dunyā ḥasanatan wa fil-ākhirati ḥasanatan wa qinā ‘ażāban-nār.</div>
         <p class="meaning">Ya Tuhan kami, berilah kami kebaikan di dunia dan kebaikan di akhirat, dan lindungilah kami dari siksa neraka.</p>
 
@@ -172,12 +195,12 @@ export function renderCounter(container, nav) {
               : 'Sunnah Idhtiba\' (buka bahu kanan) selama Tawaf & Raml (jalan cepat) di 3 putaran awal bila lapang; tutup kembali bahu kanan sebelum sholat 2 rakaat. Tidak ada doa wajib khusus per putaran — bebas berdzikir & membaca Titipan Doa.'
           }
         </div>
-      </div>
+      </section>
     `
     : `
-      <div class="card">
+      <section class="card">
         <div class="section-head">
-          <h3 class="section-title">Doa Inti Sa'i (${isWanita ? 'Wanita' : 'Pria'})</h3>
+          <h2 class="section-title">Doa Inti Sa'i (${isWanita ? 'Wanita' : 'Pria'})</h2>
           <div class="row">
             <button type="button" class="mini-icon-btn" id="cnt-font-dec" aria-label="Perkecil huruf Arab">A-</button>
             <button type="button" class="mini-icon-btn" id="cnt-font-inc" aria-label="Perbesar huruf Arab">A+</button>
@@ -185,13 +208,13 @@ export function renderCounter(container, nav) {
         </div>
 
         <div class="badge">Di Atas Bukit Safa & Marwah (Baca 3x)</div>
-        <div class="arabic">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ</div>
+        <div class="arabic" lang="ar" dir="rtl">اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ، اللَّهُ أَكْبَرُ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ، وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ. لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ، أَنْجَزَ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ</div>
         <div class="latin">Allāhu Akbar (3x). Lā ilāha illallāhu waḥdahū lā syarīka lah, lahul-mulku wa lahul-ḥamdu wa huwa ‘alā kulli syai’in qadīr. Lā ilāha illallāhu waḥdah, anjaza wa‘dah, wa naṣara ‘abdah, wa hazamal-aḥzāba waḥdah.</div>
 
         <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
 
         <div class="badge badge-gold">Di Antara 2 Lampu Hijau (${isWanita ? 'Tetap Berjalan Biasa' : 'Sunnah Lari Kecil'})</div>
-        <div class="arabic">رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ</div>
+        <div class="arabic" lang="ar" dir="rtl">رَبِّ اغْفِرْ وَارْحَمْ إِنَّكَ أَنْتَ الْأَعَزُّ الْأَكْرَمُ</div>
         <div class="latin">Rabbigfir warḥam innaka antal-a‘azzul-akram.</div>
 
         <div class="sunnah-note">
@@ -201,20 +224,20 @@ export function renderCounter(container, nav) {
               : 'Pria sunnah lari kecil di lampu hijau jika aman; selesai di Marwah lalu Tahallul (cukur gundul/pendek merata).'
           }
         </div>
-      </div>
+      </section>
     `;
 
   container.innerHTML = `
-    <div class="segmented" role="tablist">
-      <button type="button" class="seg-btn ${mode === 'tawaf' ? 'active' : ''}" data-mode="tawaf">Tawaf (${s.counter.tawaf}/7)</button>
-      <button type="button" class="seg-btn ${mode === 'sai' ? 'active' : ''}" data-mode="sai">Sa'i (${s.counter.sai}/7)</button>
+    <div class="segmented" role="tablist" aria-label="Pilih mode penghitung">
+      <button type="button" role="tab" aria-selected="${mode === 'tawaf' ? 'true' : 'false'}" class="seg-btn ${mode === 'tawaf' ? 'active' : ''}" data-mode="tawaf">Tawaf (${s.counter.tawaf}/7)</button>
+      <button type="button" role="tab" aria-selected="${mode === 'sai' ? 'true' : 'false'}" class="seg-btn ${mode === 'sai' ? 'active' : ''}" data-mode="sai">Sa'i (${s.counter.sai}/7)</button>
     </div>
 
-    <section class="card counter-stage">
+    <section class="card counter-stage" aria-label="Penghitung ${mode === 'tawaf' ? 'Tawaf' : "Sa'i"}">
       <div class="direction-pill ${info.complete ? 'complete' : ''}">${escapeHTML(info.pill)}</div>
 
-      <div class="ring-wrap" aria-live="polite">
-        <svg class="ring-svg" viewBox="0 0 200 200">${buildRingSegments(count)}</svg>
+      <div class="ring-wrap" aria-live="polite" aria-atomic="true">
+        <svg class="ring-svg" viewBox="0 0 200 200" aria-hidden="true" focusable="false">${buildRingSegments(count)}</svg>
         <div class="ring-center">
           <div class="ring-number">${count}</div>
           <div class="ring-of">dari 7 putaran</div>
@@ -227,19 +250,19 @@ export function renderCounter(container, nav) {
       </button>
 
       <div class="counter-controls">
-        <button type="button" class="btn btn-ghost btn-sm" id="counter-undo">-1 Kurangi</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="counter-undo" ${count <= 0 ? 'disabled' : ''}>-1 Kurangi</button>
         <button type="button" class="btn btn-soft btn-sm" id="counter-titipan">Titipan (${pendingDoa})</button>
-        <button type="button" class="btn btn-ghost btn-sm" id="counter-reset">Reset</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="counter-reset" ${count <= 0 ? 'disabled' : ''}>Reset</button>
       </div>
 
       <div class="counter-toggles">
-        <button type="button" class="toggle-chip ${s.tapGuardEnabled ? 'on' : ''}" id="toggle-guard">
+        <button type="button" class="toggle-chip ${s.tapGuardEnabled ? 'on' : ''}" id="toggle-guard" aria-pressed="${s.tapGuardEnabled ? 'true' : 'false'}">
           Jeda Anti-Kepencet: ${s.tapGuardEnabled ? 'ON' : 'OFF'}
         </button>
-        <button type="button" class="toggle-chip ${s.soundEnabled ? 'on' : ''}" id="toggle-sound">
+        <button type="button" class="toggle-chip ${s.soundEnabled ? 'on' : ''}" id="toggle-sound" aria-pressed="${s.soundEnabled ? 'true' : 'false'}">
           Suara: ${s.soundEnabled ? 'ON' : 'OFF'}
         </button>
-        <button type="button" class="toggle-chip ${wakeLockSentinel ? 'on' : ''}" id="toggle-wakelock">
+        <button type="button" class="toggle-chip ${wakeLockSentinel ? 'on' : ''}" id="toggle-wakelock" aria-pressed="${wakeLockSentinel ? 'true' : 'false'}">
           Layar Nyala
         </button>
       </div>
@@ -251,6 +274,7 @@ export function renderCounter(container, nav) {
   // Switch Tawaf / Sa'i
   container.querySelectorAll('[data-mode]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      lastTapAt = 0;
       updateState((prev) => ({
         ...prev,
         counter: { ...prev.counter, mode: btn.dataset.mode },
@@ -268,6 +292,7 @@ export function renderCounter(container, nav) {
 
     if (val >= 7) {
       if (m === 'tawaf') {
+        lastTapAt = 0;
         updateState((prev) => ({ ...prev, counter: { ...prev.counter, mode: 'sai' } }));
         showToast('Beralih ke penghitung Sa\'i');
         nav.rerender();
@@ -323,32 +348,23 @@ export function renderCounter(container, nav) {
     const m = cur.counter.mode;
     const val = m === 'tawaf' ? cur.counter.tawaf : cur.counter.sai;
     if (val === 0) return;
-    openSheet({
+    confirmSheet({
       title: `Reset Hitungan ${m === 'tawaf' ? 'Tawaf' : "Sa'i"}?`,
-      bodyHTML: `
-        <p class="muted" style="margin-top:0;">Hitungan saat ini adalah <strong>${val}/7</strong>. Yakin ingin mengulang dari 0?</p>
-        <div class="row mt-14">
-          <button type="button" class="btn btn-ghost" id="cancel-reset" style="flex:1">Batal</button>
-          <button type="button" class="btn btn-danger" id="confirm-reset" style="flex:1">Ya, Reset ke 0</button>
-        </div>
-      `,
-      onMount(body, close) {
-        body.querySelector('#cancel-reset')?.addEventListener('click', close);
-        body.querySelector('#confirm-reset')?.addEventListener('click', () => {
-          lastTapAt = 0;
-          updateState((prev) => ({
-            ...prev,
-            counter: { ...prev.counter, [m]: 0 },
-          }));
-          close();
-          showToast('Hitungan direset ke 0');
-          nav.rerender();
-        });
+      messageHTML: `Hitungan saat ini adalah <strong>${val}/7</strong>. Yakin ingin mengulang dari 0?`,
+      confirmLabel: 'Ya, Reset ke 0',
+      onConfirm() {
+        lastTapAt = 0;
+        updateState((prev) => ({
+          ...prev,
+          counter: { ...prev.counter, [m]: 0 },
+        }));
+        showToast('Hitungan direset ke 0');
+        nav.rerender();
       },
     });
   });
 
-  // Inline Titipan Doa Drawer!
+  // Inline Titipan Doa Drawer
   container.querySelector('#counter-titipan')?.addEventListener('click', () => {
     openQuickTitipanSheet(nav);
   });
@@ -366,8 +382,7 @@ export function renderCounter(container, nav) {
     nav.rerender();
   });
 
-  const wlBtn = container.querySelector('#toggle-wakelock');
-  wlBtn?.addEventListener('click', () => toggleWakeLock(wlBtn));
+  container.querySelector('#toggle-wakelock')?.addEventListener('click', () => toggleWakeLock());
 
   // Arabic Font Size
   container.querySelector('#cnt-font-dec')?.addEventListener('click', () => {
@@ -396,7 +411,7 @@ function openQuickTitipanSheet(nav) {
           .map(
             (item) => `
           <div class="check-item ${item.done ? 'done' : ''}" data-tid="${item.id}" role="checkbox" aria-checked="${item.done ? 'true' : 'false'}" tabindex="0" style="cursor:pointer;">
-            <div class="check-box">${item.done ? ICONS.check : ''}</div>
+            <div class="check-box" aria-hidden="true">${item.done ? ICONS.check : ''}</div>
             <div class="check-body">
               <div class="check-title">
                 <span>${escapeHTML(item.sender)}</span>
@@ -410,17 +425,26 @@ function openQuickTitipanSheet(nav) {
           .join('')}
       </div>
     `;
+
+    const toggleItem = (id) => {
+      updateState((prev) => ({
+        ...prev,
+        titipan: prev.titipan.map((t) =>
+          t.id === id ? { ...t, done: !t.done, doneAt: !t.done ? Date.now() : null } : t
+        ),
+      }));
+      renderList(body);
+      nav.rerender();
+      body.querySelector(`[data-tid="${CSS.escape(id)}"]`)?.focus({ preventScroll: true });
+    };
+
     body.querySelectorAll('[data-tid]').forEach((el) => {
-      el.addEventListener('click', () => {
-        const id = el.dataset.tid;
-        updateState((prev) => ({
-          ...prev,
-          titipan: prev.titipan.map((t) =>
-            t.id === id ? { ...t, done: !t.done, doneAt: !t.done ? Date.now() : null } : t
-          ),
-        }));
-        renderList(body);
-        nav.rerender();
+      el.addEventListener('click', () => toggleItem(el.dataset.tid));
+      el.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          toggleItem(el.dataset.tid);
+        }
       });
     });
   };

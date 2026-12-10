@@ -7,7 +7,7 @@ import {
   getOfflinePhoto,
   deleteOfflinePhoto,
 } from '../store.js';
-import { ICONS, escapeHTML, formatTimeAgo, openSheet, showToast, uid } from '../ui.js';
+import { ICONS, confirmSheet, escapeHTML, formatTimeAgo, openSheet, showToast, uid } from '../ui.js';
 
 let liveBearing = null;
 let liveDistanceMeters = null;
@@ -59,8 +59,8 @@ export function renderPlaces(container, nav) {
     <section class="card" style="background:var(--danger-soft);border-color:var(--danger);">
       <div class="row-between">
         <div>
-          <div style="font-weight:800;font-size:15px;color:var(--danger);">Kartu Darurat "Saya Tersesat"</div>
-          <div class="muted">Layar penuh Arab & Inggris berisi alamat hotel & nomor muthawif — tinggal tunjukkan ke askar / taksi.</div>
+          <h2 class="section-title" style="color:var(--danger);">Kartu Darurat "Saya Tersesat"</h2>
+          <div class="muted" style="margin-top:2px;">Layar penuh Arab & Inggris berisi alamat hotel & nomor muthawif — tinggal tunjukkan ke askar / taksi.</div>
         </div>
       </div>
       <div class="row mt-10">
@@ -72,20 +72,20 @@ export function renderPlaces(container, nav) {
     <!-- Gate & Sandal Pin -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Tandai Pintu Masjid & Titik Kumpul</h3>
+        <h2 class="section-title">Tandai Pintu Masjid & Titik Kumpul</h2>
         ${pin.updatedAt ? `<span class="small-muted">${escapeHTML(formatTimeAgo(pin.updatedAt))}</span>` : ''}
       </div>
 
-      <div class="segmented" style="margin-bottom:12px;">
-        <button type="button" class="seg-btn ${!isNabawi ? 'active' : ''}" data-mosque="Masjidil Haram">Masjidil Haram</button>
-        <button type="button" class="seg-btn ${isNabawi ? 'active' : ''}" data-mosque="Masjid Nabawi">Masjid Nabawi</button>
+      <div class="segmented" role="tablist" aria-label="Pilih masjid" style="margin-bottom:12px;">
+        <button type="button" role="tab" aria-selected="${!isNabawi ? 'true' : 'false'}" class="seg-btn ${!isNabawi ? 'active' : ''}" data-mosque="Masjidil Haram">Masjidil Haram</button>
+        <button type="button" role="tab" aria-selected="${isNabawi ? 'true' : 'false'}" class="seg-btn ${isNabawi ? 'active' : ''}" data-mosque="Masjid Nabawi">Masjid Nabawi</button>
       </div>
 
       <div class="small-muted" style="margin-bottom:6px;">Pilih cepat pintu populer:</div>
-      <div class="chip-row" style="margin-bottom:12px;">
+      <div class="chip-row" role="group" aria-label="Preset pintu populer" style="margin-bottom:12px;">
         ${presets
           .map(
-            (g) => `<button type="button" class="chip ${pin.gate === g.name ? 'active' : ''}" data-preset="${escapeHTML(g.name)}">${escapeHTML(g.name)}</button>`
+            (g) => `<button type="button" class="chip ${pin.gate === g.name ? 'active' : ''}" data-preset="${escapeHTML(g.name)}" aria-pressed="${pin.gate === g.name ? 'true' : 'false'}">${escapeHTML(g.name)}</button>`
           )
           .join('')}
       </div>
@@ -108,17 +108,17 @@ export function renderPlaces(container, nav) {
     <!-- Offline Photos (Shoe Rack / Gate / Landmark) -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Foto Rak Sandal & Pintu (Offline)</h3>
+        <h2 class="section-title">Foto Rak Sandal & Pintu (Offline)</h2>
         <span class="badge">${s.places.photos.length} foto</span>
       </div>
       <p class="muted" style="margin-top:0;">
-        Ambil foto nomor pintu, tiang, atau rak sandal saat masuk masjid. Foto dikompres otomatis & tersimpan offline di iPhone.
+        Ambil foto nomor pintu, tiang, atau rak sandal saat masuk masjid. Foto dikompres otomatis & tersimpan offline di HP.
       </p>
       <div class="row">
-        <input id="photo-label-input" class="input" placeholder="Label (opsional, misal: Rak Sandal Pintu 79)" style="flex:1;" />
-        <label class="btn btn-primary btn-sm" style="cursor:pointer;flex-shrink:0;">
+        <input id="photo-label-input" class="input" placeholder="Label (opsional, misal: Rak Sandal Pintu 79)" aria-label="Label foto sandal atau pintu" style="flex:1;" />
+        <label class="btn btn-primary btn-sm file-btn" style="flex-shrink:0;">
           ${ICONS.camera} Foto
-          <input type="file" accept="image/*" capture="environment" id="photo-file-input" class="hidden" />
+          <input type="file" accept="image/*" capture="environment" id="photo-file-input" class="sr-only" />
         </label>
       </div>
       <div id="photo-grid-wrap" class="photo-grid mt-14"></div>
@@ -127,10 +127,10 @@ export function renderPlaces(container, nav) {
     <!-- Offline GPS Hotel Compass -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Penunjuk Arah & GPS Hotel</h3>
-        <div class="row">
-          <button type="button" class="chip ${activeCity === 'makkah' ? 'active' : ''}" data-hcity="makkah">Makkah</button>
-          <button type="button" class="chip ${activeCity === 'madinah' ? 'active' : ''}" data-hcity="madinah">Madinah</button>
+        <h2 class="section-title">Penunjuk Arah & GPS Hotel</h2>
+        <div class="row" role="group" aria-label="Pilih kota hotel">
+          <button type="button" class="chip ${activeCity === 'makkah' ? 'active' : ''}" data-hcity="makkah" aria-pressed="${activeCity === 'makkah' ? 'true' : 'false'}">Makkah</button>
+          <button type="button" class="chip ${activeCity === 'madinah' ? 'active' : ''}" data-hcity="madinah" aria-pressed="${activeCity === 'madinah' ? 'true' : 'false'}">Madinah</button>
         </div>
       </div>
 
@@ -141,12 +141,12 @@ export function renderPlaces(container, nav) {
         hotel.lat != null && hotel.lng != null
           ? `
         <div class="compass-box mt-10">
-          <div class="compass-dial">
+          <div class="compass-dial" aria-hidden="true">
             <div class="compass-arrow" style="transform:rotate(${liveCity === activeCity && liveBearing != null ? Math.round(liveBearing) : 0}deg);">
               ${ICONS.compass}
             </div>
           </div>
-          <div style="flex:1;">
+          <div style="flex:1;" aria-live="polite">
             <div style="font-weight:800;font-size:14.5px;">
               ${
                 liveCity === activeCity && liveDistanceMeters != null
@@ -165,7 +165,7 @@ export function renderPlaces(container, nav) {
       `
           : `
         <div class="sunnah-note mt-10">
-          Saat kamu berdiri di depan lobi <strong>${escapeHTML(hotel.name)}</strong>, tekan tombol di bawah agar iPhone menyimpan titik GPS hotel (tetap bisa hitung arah pulang meski tanpa kuota internet).
+          Saat kamu berdiri di depan lobi <strong>${escapeHTML(hotel.name)}</strong>, tekan tombol di bawah agar HP menyimpan titik GPS hotel (tetap bisa hitung arah pulang meski tanpa kuota internet).
         </div>
         <button type="button" class="btn btn-primary btn-block mt-10" id="btn-pin-gps">Tandai Titik GPS Hotel Sekarang</button>
       `
@@ -175,7 +175,7 @@ export function renderPlaces(container, nav) {
     <!-- Quick Arabic Survival Phrases -->
     <section class="card">
       <div class="section-head">
-        <h3 class="section-title">Frasa Cepat Bahasa Arab</h3>
+        <h2 class="section-title">Frasa Cepat Bahasa Arab</h2>
         <span class="badge badge-gold">Tunjukkan / Baca</span>
       </div>
       <div class="list-stack">
@@ -184,7 +184,7 @@ export function renderPlaces(container, nav) {
             (ph) => `
           <div style="padding:10px 12px;border-radius:12px;background:var(--bg-subtle);border:1px solid var(--border);">
             <div style="font-weight:700;font-size:13px;">${escapeHTML(ph.idText)}</div>
-            <div class="arabic" style="font-size:21px;margin:4px 0;line-height:1.7;">${escapeHTML(ph.arabic)}</div>
+            <div class="arabic" lang="ar" dir="rtl" style="font-size:21px;margin:4px 0;line-height:1.7;">${escapeHTML(ph.arabic)}</div>
             <div class="small-muted" style="font-style:italic;">${escapeHTML(ph.latin)}</div>
           </div>
         `
@@ -198,13 +198,19 @@ export function renderPlaces(container, nav) {
   container.querySelector('#places-open-sos')?.addEventListener('click', () => nav.openSOS());
   container.querySelector('#places-edit-hotel')?.addEventListener('click', () => nav.go('guide', 'itinerary'));
 
+  const readUnsavedPinInputs = () => ({
+    sandalSpot: container.querySelector('#in-sandal')?.value.trim() ?? getState().places.gatePin.sandalSpot,
+    meetingPoint: container.querySelector('#in-meet')?.value.trim() ?? getState().places.gatePin.meetingPoint,
+  });
+
   container.querySelectorAll('[data-mosque]').forEach((btn) => {
     btn.addEventListener('click', () => {
+      const unsaved = readUnsavedPinInputs();
       updateState((prev) => ({
         ...prev,
         places: {
           ...prev.places,
-          gatePin: { ...prev.places.gatePin, mosque: btn.dataset.mosque },
+          gatePin: { ...prev.places.gatePin, ...unsaved, mosque: btn.dataset.mosque },
         },
       }));
       nav.rerender();
@@ -215,11 +221,17 @@ export function renderPlaces(container, nav) {
     btn.addEventListener('click', () => {
       const gateInput = container.querySelector('#in-gate');
       if (gateInput) gateInput.value = btn.dataset.preset;
+      const unsaved = readUnsavedPinInputs();
       updateState((prev) => ({
         ...prev,
         places: {
           ...prev.places,
-          gatePin: { ...prev.places.gatePin, gate: btn.dataset.preset, updatedAt: Date.now() },
+          gatePin: {
+            ...prev.places.gatePin,
+            ...unsaved,
+            gate: btn.dataset.preset,
+            updatedAt: Date.now(),
+          },
         },
       }));
       showToast(`Pintu dipilih: ${btn.dataset.preset}`);
@@ -271,6 +283,7 @@ export function renderPlaces(container, nav) {
       showToast('Foto tersimpan offline');
       nav.rerender();
     } catch (err) {
+      e.target.value = '';
       showToast(err.message || 'Gagal menyimpan foto');
     }
   });
@@ -335,7 +348,7 @@ export function renderPlaces(container, nav) {
         nav.rerender();
       },
       () => {
-        showToast('Gagal membaca GPS. Pastikan Location Services iPhone aktif.');
+        showToast('Gagal membaca GPS. Pastikan Location Services aktif.');
       },
       { enableHighAccuracy: true, timeout: 12000 }
     );
@@ -354,49 +367,66 @@ async function renderPhotoGrid(gridEl, nav) {
     .map(
       (p) => `
       <div class="photo-card" data-pid="${p.id}">
-        <img class="photo-thumb" id="img-${p.id}" alt="${escapeHTML(p.label)}" style="cursor:pointer;" />
+        <button type="button" class="photo-thumb-btn" data-view-photo="${p.id}" aria-label="Perbesar foto ${escapeHTML(p.label)}">
+          <img class="photo-thumb" id="img-${p.id}" alt="${escapeHTML(p.label)}" decoding="async" />
+        </button>
         <div class="photo-meta">
           <div style="min-width:0;">
             <div style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHTML(p.label)}</div>
             <div class="small-muted" style="font-size:11px;">${escapeHTML(formatTimeAgo(p.createdAt))}</div>
           </div>
-          <button type="button" class="mini-icon-btn danger" data-del-photo="${p.id}" aria-label="Hapus foto">${ICONS.trash}</button>
+          <button type="button" class="mini-icon-btn danger" data-del-photo="${p.id}" aria-label="Hapus foto ${escapeHTML(p.label)}">${ICONS.trash}</button>
         </div>
       </div>
     `
     )
     .join('');
 
-  for (const p of photos) {
-    const src = await getOfflinePhoto(p.id);
-    const imgEl = gridEl.querySelector(`#img-${CSS.escape(p.id)}`);
-    if (imgEl && src) {
-      imgEl.src = src;
-      imgEl.addEventListener('click', () => {
-        openSheet({
-          title: p.label,
-          bodyHTML: `
-            <img src="${src}" alt="${escapeHTML(p.label)}" style="width:100%;border-radius:14px;display:block;" />
-            <div class="small-muted mt-10">Disimpan ${escapeHTML(formatTimeAgo(p.createdAt))}</div>
-          `,
-        });
-      });
-    }
-  }
-
   gridEl.querySelectorAll('[data-del-photo]').forEach((btn) => {
-    btn.addEventListener('click', async () => {
+    btn.addEventListener('click', () => {
       const id = btn.dataset.delPhoto;
-      await deleteOfflinePhoto(id);
-      updateState((prev) => ({
-        ...prev,
-        places: {
-          ...prev.places,
-          photos: prev.places.photos.filter((x) => x.id !== id),
+      const meta = getState().places.photos.find((x) => x.id === id);
+      confirmSheet({
+        title: 'Hapus Foto Lokasi?',
+        messageHTML: `Hapus foto <strong>${escapeHTML(meta?.label || 'ini')}</strong> dari penyimpanan offline?`,
+        confirmLabel: 'Ya, Hapus',
+        async onConfirm() {
+          await deleteOfflinePhoto(id);
+          updateState((prev) => ({
+            ...prev,
+            places: {
+              ...prev.places,
+              photos: prev.places.photos.filter((x) => x.id !== id),
+            },
+          }));
+          showToast('Foto dihapus');
+          nav.rerender();
         },
-      }));
-      showToast('Foto dihapus');
-      nav.rerender();
+      });
     });
   });
+
+  // Load photo blobs in parallel and bail if user switched tabs while loading
+  const loaded = await Promise.all(
+    photos.map(async (p) => ({ meta: p, src: await getOfflinePhoto(p.id) }))
+  );
+  if (!gridEl.isConnected) return;
+
+  for (const { meta, src } of loaded) {
+    if (!src || !src.startsWith('data:image/')) continue;
+    const imgEl = gridEl.querySelector(`#img-${CSS.escape(meta.id)}`);
+    const viewBtn = gridEl.querySelector(`[data-view-photo="${CSS.escape(meta.id)}"]`);
+    if (imgEl) imgEl.src = src;
+    viewBtn?.addEventListener('click', () => {
+      const currentSrc = imgEl?.getAttribute('src');
+      if (!currentSrc || !currentSrc.startsWith('data:image/')) return;
+      openSheet({
+        title: meta.label,
+        bodyHTML: `
+          <img src="${currentSrc}" alt="${escapeHTML(meta.label)}" style="width:100%;border-radius:14px;display:block;" />
+          <div class="small-muted mt-10">Disimpan ${escapeHTML(formatTimeAgo(meta.createdAt))}</div>
+        `,
+      });
+    });
+  }
 }

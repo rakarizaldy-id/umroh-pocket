@@ -1,4 +1,4 @@
-const CACHE_NAME = 'umroh-pocket-v1.2.1';
+const CACHE_NAME = 'umroh-pocket-v1.3.0';
 
 const PRECACHE_ASSETS = [
   './',
@@ -52,32 +52,32 @@ self.addEventListener('fetch', (event) => {
 
   event.respondWith(
     caches.match(req).then((cached) => {
-      if (cached) {
-        // Refresh in background when online without delaying offline load
-        fetch(req)
-          .then((res) => {
-            if (res && res.status === 200) {
-              caches.open(CACHE_NAME).then((cache) => cache.put(req, res.clone()));
-            }
-          })
-          .catch(() => {});
-        return cached;
-      }
-
-      return fetch(req)
+      const networkFetch = fetch(req)
         .then((res) => {
-          if (res && res.status === 200) {
+          if (res && res.ok && res.type === 'basic') {
             const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+            return caches
+              .open(CACHE_NAME)
+              .then((cache) => cache.put(req, copy))
+              .then(() => res);
           }
           return res;
         })
-        .catch(() => {
-          if (req.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('Offline', { status: 503, statusText: 'Offline' });
-        });
+        .catch(() => null);
+
+      if (cached) {
+        // Keep SW alive while refreshing cache in background
+        event.waitUntil(networkFetch);
+        return cached;
+      }
+
+      return networkFetch.then((res) => {
+        if (res) return res;
+        if (req.mode === 'navigate') {
+          return caches.match('./index.html', { ignoreSearch: true });
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      });
     })
   );
 });

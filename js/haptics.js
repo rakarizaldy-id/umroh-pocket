@@ -26,6 +26,14 @@ function playTone(freq, durationMs, gainPeak = 0.12, type = 'sine', delaySec = 0
     gain.gain.exponentialRampToValueAtTime(0.0001, now + durationMs / 1000);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => {
+      try {
+        osc.disconnect();
+        gain.disconnect();
+      } catch {
+        // Ignore cleanup errors
+      }
+    };
     osc.start(now);
     osc.stop(now + durationMs / 1000 + 0.02);
   } catch {

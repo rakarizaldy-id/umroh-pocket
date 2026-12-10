@@ -1,10 +1,6 @@
 import { getState, updateState } from './store.js';
-import { ICONS, escapeHTML, openSheet, showToast } from './ui.js';
+import { ICONS, activateDialog, escapeHTML, openSheet, showToast } from './ui.js';
 import { renderHome } from './views/home.js';
-import { renderCounter } from './views/counter.js';
-import { renderPrayers, setPrayersSubTab, setPrayerCategory } from './views/prayers.js';
-import { renderPlaces } from './views/places.js';
-import { renderGuide, setGuideSubTab } from './views/guide.js';
 
 const TAB_META = {
   home: { title: 'Umroh Pocket', sub: 'Pendamping Umroh Offline' },
@@ -14,9 +10,29 @@ const TAB_META = {
   guide: { title: 'Panduan & Itinerary', sub: 'Checklist, Ihram, Kurs & Kontak' },
 };
 
+const viewModules = {};
+const viewLoaders = {
+  counter: () => import('./views/counter.js'),
+  prayers: () => import('./views/prayers.js'),
+  places: () => import('./views/places.js'),
+  guide: () => import('./views/guide.js'),
+};
+
+async function loadViewModule(tab) {
+  if (viewModules[tab]) return viewModules[tab];
+  const loader = viewLoaders[tab];
+  if (!loader) return null;
+  const mod = await loader();
+  viewModules[tab] = mod;
+  return mod;
+}
+
 let currentTab = 'home';
 let sosCity = 'makkah';
 let deferredInstallPrompt = null;
+let renderSeq = 0;
+let sosCleanup = null;
+let onboardingCleanup = null;
 
 function isStandaloneApp() {
   return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -27,7 +43,8 @@ function getPlatformInfo() {
   const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const isIOSOtherBrowser = isIOS && /CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line|WhatsApp/i.test(ua);
   const isIOSSafari = isIOS && !isIOSOtherBrowser;
-  return { isIOS, isIOSSafari, isIOSOtherBrowser };
+  const isAndroid = /Android/i.test(ua);
+  return { isIOS, isIOSSafari, isIOSOtherBrowser, isAndroid };
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -39,23 +56,34 @@ window.addEventListener('beforeinstallprompt', (e) => {
 });
 
 const nav = {
-  go(tab, sub, extra) {
+  async go(tab, sub, extra) {
     if (!TAB_META[tab]) return;
     currentTab = tab;
-    if (tab === 'prayers') {
-      if (sub) setPrayersSubTab(sub);
-      if (extra) setPrayerCategory(extra);
+    if (tab === 'prayers' && (sub || extra)) {
+      const mod = await loadViewModule('prayers');
+      if (currentTab !== tab) return;
+      if (sub) mod.setPrayersSubTab(sub);
+      if (extra) mod.setPrayerCategory(extra);
     }
-    if (tab === 'guide' && sub) setGuideSubTab(sub);
-    render();
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    if (tab === 'guide' && sub) {
+      const mod = await loadViewModule('guide');
+      if (currentTab !== tab) return;
+      mod.setGuideSubTab(sub);
+    }
+    await render();
+    window.scrollTo(0, 0);
   },
   rerender() {
     render();
   },
+  syncAppearance() {
+    const s = getState();
+    applyTheme(s.theme);
+    document.documentElement.style.setProperty('--arabic-scale', String(s.arabicScale || 1));
+  },
   openSOS(city) {
     sosCity = city || getState().places.activeCity || 'makkah';
-    renderSOS();
+    renderSOS(false);
   },
   openGenderPicker() {
     renderOnboarding(true);
@@ -73,25 +101,33 @@ function applyTheme(theme) {
   const metaTheme = document.getElementById('meta-theme-color');
   const metaStatus = document.getElementById('meta-ios-status');
   const iconEl = document.getElementById('theme-icon');
+  const btnTheme = document.getElementById('btn-theme');
 
   if (theme === 'dark') {
     if (metaTheme) metaTheme.content = '#080D0B';
     if (metaStatus) metaStatus.content = 'black-translucent';
     if (iconEl) iconEl.innerHTML = `${ICONS.moon} <span>Malam</span>`;
+    if (btnTheme) btnTheme.setAttribute('aria-label', 'Mode tampilan: Malam. Ketuk untuk ganti ke Terik');
   } else if (theme === 'sun') {
     if (metaTheme) metaTheme.content = '#FFFFFF';
     if (metaStatus) metaStatus.content = 'default';
     if (iconEl) iconEl.innerHTML = `${ICONS.contrast} <span>Terik</span>`;
+    if (btnTheme) btnTheme.setAttribute('aria-label', 'Mode tampilan: Terik. Ketuk untuk ganti ke Siang');
   } else {
     if (metaTheme) metaTheme.content = '#0D5C46';
     if (metaStatus) metaStatus.content = 'default';
     if (iconEl) iconEl.innerHTML = `${ICONS.sun} <span>Siang</span>`;
+    if (btnTheme) btnTheme.setAttribute('aria-label', 'Mode tampilan: Siang. Ketuk untuk ganti ke Malam');
   }
 }
 
 function cycleTheme() {
   const order = ['light', 'dark', 'sun'];
-  const labels = { light: 'Mode Siang (Normal)', dark: 'Mode Malam (Hemat Baterai)', sun: 'Mode Terik Matahari (Kontras Tinggi)' };
+  const labels = {
+    light: 'Mode Siang (Normal)',
+    dark: 'Mode Malam (Hemat Baterai)',
+    sun: 'Mode Terik Matahari (Kontras Tinggi)',
+  };
   const cur = getState().theme;
   const next = order[(order.indexOf(cur) + 1) % order.length];
   updateState((prev) => ({ ...prev, theme: next }));
@@ -99,8 +135,10 @@ function cycleTheme() {
   showToast(labels[next]);
 }
 
-function render() {
-  const meta = TAB_META[currentTab];
+async function render() {
+  const seq = ++renderSeq;
+  const tab = currentTab;
+  const meta = TAB_META[tab];
   const titleEl = document.getElementById('topbar-title');
   const subEl = document.getElementById('topbar-sub');
   const mainEl = document.getElementById('main-content');
@@ -110,27 +148,55 @@ function render() {
   if (subEl) subEl.textContent = navigator.onLine ? `${gLabel} • ${meta.sub}` : `${gLabel} • Offline`;
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === currentTab);
+    const isActive = btn.dataset.tab === tab;
+    btn.classList.toggle('active', isActive);
+    if (isActive) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
   if (!mainEl) return;
-  if (currentTab === 'home') renderHome(mainEl, nav);
-  else if (currentTab === 'counter') renderCounter(mainEl, nav);
-  else if (currentTab === 'prayers') renderPrayers(mainEl, nav);
-  else if (currentTab === 'places') renderPlaces(mainEl, nav);
-  else if (currentTab === 'guide') renderGuide(mainEl, nav);
 
-  const footer = document.createElement('footer');
-  footer.className = 'powered-footer';
-  footer.innerHTML = 'Umroh Pocket • Powered by <strong>Raka Rizaldy</strong>';
-  mainEl.appendChild(footer);
+  if (tab === 'home') {
+    renderHome(mainEl, nav);
+    return;
+  }
+
+  try {
+    const mod = await loadViewModule(tab);
+    if (seq !== renderSeq) return; // Tab changed while module loaded
+    if (tab === 'counter') mod.renderCounter(mainEl, nav);
+    else if (tab === 'prayers') mod.renderPrayers(mainEl, nav);
+    else if (tab === 'places') mod.renderPlaces(mainEl, nav);
+    else if (tab === 'guide') mod.renderGuide(mainEl, nav);
+  } catch (err) {
+    console.error('Gagal memuat tampilan:', err);
+    if (seq === renderSeq) {
+      mainEl.innerHTML = `<div class="card muted" style="text-align:center;padding:24px;">Gagal memuat halaman. Coba muat ulang aplikasi.</div>`;
+    }
+  }
 }
 
 /* ===========================
    Fullscreen Emergency SOS Card
    =========================== */
 
-function renderSOS() {
+function closeSOS() {
+  const root = document.getElementById('sos-root');
+  if (!root) return;
+  if (root.contains(document.activeElement)) {
+    document.activeElement?.blur?.();
+  }
+  root.classList.add('hidden');
+  root.setAttribute('aria-hidden', 'true');
+  root.innerHTML = '';
+  if (sosCleanup) {
+    const cleanup = sosCleanup;
+    sosCleanup = null;
+    cleanup();
+  }
+}
+
+function renderSOS(isCitySwitch = false) {
   const root = document.getElementById('sos-root');
   if (!root) return;
   const s = getState();
@@ -144,25 +210,26 @@ function renderSOS() {
     : 'أَنَا مُعْتَمِرٌ إِنْدُونِيسِيٌّ، أَحْتَاجُ إِلَىٰ الْمُسَاعَدَةِ لِلْعَوْدَةِ إِلَىٰ فُنْدُقِي';
 
   root.innerHTML = `
-    <div class="sos-inner">
+    <div class="sos-inner" role="dialog" aria-modal="true" aria-labelledby="sos-dialog-title">
+      <h2 id="sos-dialog-title" class="sr-only">Kartu Darurat Hotel</h2>
       <div class="row-between">
-        <div class="row">
-          <button type="button" class="btn btn-sm ${sosCity === 'makkah' ? 'btn-gold' : ''}" data-scity="makkah" style="${sosCity !== 'makkah' ? 'background:rgba(255,255,255,0.14);color:#fff;' : ''}">Makkah</button>
-          <button type="button" class="btn btn-sm ${sosCity === 'madinah' ? 'btn-gold' : ''}" data-scity="madinah" style="${sosCity !== 'madinah' ? 'background:rgba(255,255,255,0.14);color:#fff;' : ''}">Madinah</button>
+        <div class="row" role="tablist" aria-label="Pilih kota hotel">
+          <button type="button" role="tab" aria-selected="${sosCity === 'makkah' ? 'true' : 'false'}" class="btn btn-sm ${sosCity === 'makkah' ? 'btn-gold' : 'sos-btn-ghost'}" data-scity="makkah">Makkah</button>
+          <button type="button" role="tab" aria-selected="${sosCity === 'madinah' ? 'true' : 'false'}" class="btn btn-sm ${sosCity === 'madinah' ? 'btn-gold' : 'sos-btn-ghost'}" data-scity="madinah">Madinah</button>
         </div>
-        <button type="button" class="btn btn-sm" id="sos-close" style="background:rgba(255,255,255,0.18);color:#fff;">
+        <button type="button" class="btn btn-sm sos-btn-ghost" id="sos-close">
           ${ICONS.close} Tutup
         </button>
       </div>
 
       <div class="sos-card-white">
-        <p class="sos-arabic-banner">${sosArabicBanner}</p>
-        <p class="sos-english-banner">Please help me return to my hotel (Indonesian Pilgrim / <bdi dir="rtl">${pilgrimArabic}</bdi>)</p>
+        <p class="sos-arabic-banner" lang="ar" dir="rtl">${sosArabicBanner}</p>
+        <p class="sos-english-banner">Please help me return to my hotel (Indonesian Pilgrim / <bdi lang="ar" dir="rtl">${pilgrimArabic}</bdi>)</p>
 
-        <div style="text-align:center;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6B7280;">
-          ${sosCity === 'makkah' ? 'HOTEL IN MAKKAH • فندق مكة' : 'HOTEL IN MADINAH • فندق المدينة'}
+        <div style="text-align:center;font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#4B5563;">
+          ${sosCity === 'makkah' ? 'HOTEL IN MAKKAH • <span lang="ar" dir="rtl">فندق مكة</span>' : 'HOTEL IN MADINAH • <span lang="ar" dir="rtl">فندق المدينة</span>'}
         </div>
-        <div class="sos-hotel-arabic">${escapeHTML(h.arabicName)}</div>
+        <div class="sos-hotel-arabic" lang="ar" dir="rtl">${escapeHTML(h.arabicName)}</div>
         <div class="sos-hotel-latin">${escapeHTML(h.name)}</div>
         <div class="sos-hotel-addr">${escapeHTML(h.address)}</div>
 
@@ -170,7 +237,7 @@ function renderSOS() {
           muthawif
             ? `
           <div style="margin-top:16px;padding-top:14px;border-top:1.5px solid #E5E7EB;text-align:center;">
-            <div style="font-size:12px;font-weight:700;color:#6B7280;">TOUR GUIDE / MUTHAWIF (مرشد المجموعة)</div>
+            <div style="font-size:12px;font-weight:700;color:#4B5563;">TOUR GUIDE / MUTHAWIF (<span lang="ar" dir="rtl">مرشد المجموعة</span>)</div>
             <div style="font-size:17px;font-weight:800;margin-top:2px;">${escapeHTML(muthawif.name)}</div>
             <a href="tel:${escapeHTML(muthawif.phone)}" class="btn btn-primary btn-block mt-10">
               ${ICONS.phone} Hubungi ${escapeHTML(muthawif.phone)}
@@ -196,10 +263,10 @@ function renderSOS() {
       <a href="tel:+966503609667" class="btn btn-block" style="background:rgba(41,184,134,0.24);color:#fff;border:1px solid rgba(41,184,134,0.5);">
         ${ICONS.phone} Telp Darurat KJRI Jeddah (+966 50 360 9667)
       </a>
-      <a href="https://wa.me/966505966623" target="_blank" rel="noopener" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.85);">
+      <a href="https://wa.me/966505966623" target="_blank" rel="noopener" class="btn btn-sm btn-block" style="background:rgba(255,255,255,0.12);color:rgba(255,255,255,0.92);">
         WA KJRI (+966 50 596 6623 — sedang pemeliharaan)
       </a>
-      <div style="text-align:center;font-size:11.5px;color:rgba(255,255,255,0.65);">
+      <div style="text-align:center;font-size:11.5px;color:rgba(255,255,255,0.75);">
         KJRI Jeddah: Al-Muallifin St, Al Rehab Dist 5 • Jeddah.kjri@kemlu.go.id
       </div>
     </div>
@@ -208,39 +275,65 @@ function renderSOS() {
   root.classList.remove('hidden');
   root.setAttribute('aria-hidden', 'false');
 
-  root.querySelector('#sos-close')?.addEventListener('click', () => {
-    document.getElementById('btn-sos')?.focus();
-    root.classList.add('hidden');
-    root.setAttribute('aria-hidden', 'true');
-  });
+  root.querySelector('#sos-close')?.addEventListener('click', closeSOS);
 
   root.querySelectorAll('[data-scity]').forEach((btn) => {
     btn.addEventListener('click', () => {
       sosCity = btn.dataset.scity;
-      renderSOS();
+      renderSOS(true);
     });
   });
+
+  if (!sosCleanup) {
+    sosCleanup = activateDialog(root, {
+      onClose: closeSOS,
+      initialFocusSelector: '#sos-close',
+    });
+  } else if (isCitySwitch) {
+    root.querySelector(`[data-scity="${sosCity}"]`)?.focus({ preventScroll: true });
+  }
 }
 
 /* ===========================
    First-Launch Gender Onboarding
    =========================== */
 
+function closeOnboarding() {
+  const root = document.getElementById('onboarding-root');
+  if (!root) return;
+  if (root.contains(document.activeElement)) {
+    document.activeElement?.blur?.();
+  }
+  root.classList.add('hidden');
+  root.setAttribute('aria-hidden', 'true');
+  root.innerHTML = '';
+  if (onboardingCleanup) {
+    const cleanup = onboardingCleanup;
+    onboardingCleanup = null;
+    cleanup();
+  }
+}
+
 function renderOnboarding(canCancel = false) {
   const root = document.getElementById('onboarding-root');
   if (!root) return;
   const current = getState().gender;
 
+  if (onboardingCleanup) {
+    onboardingCleanup();
+    onboardingCleanup = null;
+  }
+
   root.innerHTML = `
     <div class="onboarding-inner" role="dialog" aria-modal="true" aria-labelledby="onb-title">
-      <img src="./assets/icon-192.png" alt="Umroh Pocket" class="onboarding-logo" width="72" height="72" />
+      <img src="./assets/icon-192.png" alt="Umroh Pocket" class="onboarding-logo" width="72" height="72" fetchpriority="high" decoding="async" />
       <h2 class="onboarding-title" id="onb-title">Selamat Datang di Umroh Pocket</h2>
       <p class="onboarding-sub">
         Pilih profil jemaah agar panduan Ihram, bacaan & catatan sunnah Tawaf/Sa'i, checklist koper, gerbang Nabawi, hingga Kartu Darurat disesuaikan secara otomatis.
       </p>
 
       <div class="gender-grid">
-        <button type="button" class="gender-card ${current === 'pria' ? 'selected' : ''}" data-pick-gender="pria">
+        <button type="button" class="gender-card ${current === 'pria' ? 'selected' : ''}" data-pick-gender="pria" aria-pressed="${current === 'pria' ? 'true' : 'false'}">
           <div class="gender-avatar" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/></svg>
           </div>
@@ -250,7 +343,7 @@ function renderOnboarding(canCancel = false) {
           </div>
         </button>
 
-        <button type="button" class="gender-card ${current === 'wanita' ? 'selected' : ''}" data-pick-gender="wanita">
+        <button type="button" class="gender-card ${current === 'wanita' ? 'selected' : ''}" data-pick-gender="wanita" aria-pressed="${current === 'wanita' ? 'true' : 'false'}">
           <div class="gender-avatar wanita" aria-hidden="true">
             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7" r="4"/><path d="M5.5 21a6.5 6.5 0 0 1 13 0"/><path d="M8 7c0-2.5 1.8-4 4-4s4 1.5 4 4v5"/></svg>
           </div>
@@ -261,17 +354,17 @@ function renderOnboarding(canCancel = false) {
         </button>
       </div>
 
-      <p class="onboarding-sub" style="font-size:12px;opacity:0.75;margin-top:4px;">
+      <p class="onboarding-sub" style="font-size:12px;opacity:0.85;margin-top:4px;">
         Tenang, pilihan ini bisa diganti kapan saja di halaman Beranda.
       </p>
 
       ${
         canCancel
-          ? `<button type="button" class="btn btn-sm" id="onb-cancel" style="background:rgba(255,255,255,0.16);color:#fff;margin-top:4px;">Batal</button>`
+          ? `<button type="button" class="btn btn-sm sos-btn-ghost" id="onb-cancel" style="margin-top:4px;">Batal</button>`
           : ''
       }
 
-      <div style="font-size:11.5px;color:rgba(246,216,140,0.8);margin-top:8px;letter-spacing:0.02em;">
+      <div style="font-size:11.5px;color:rgba(246,216,140,0.88);margin-top:8px;letter-spacing:0.02em;">
         Powered by <strong>Raka Rizaldy</strong>
       </div>
     </div>
@@ -280,20 +373,12 @@ function renderOnboarding(canCancel = false) {
   root.classList.remove('hidden');
   root.setAttribute('aria-hidden', 'false');
 
-  const close = () => {
-    if (root.contains(document.activeElement)) {
-      document.activeElement?.blur?.();
-    }
-    root.classList.add('hidden');
-    root.setAttribute('aria-hidden', 'true');
-  };
-
   root.querySelectorAll('[data-pick-gender]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const chosen = btn.dataset.pickGender;
       const wasFirstLaunch = !getState().gender;
       updateState((prev) => ({ ...prev, gender: chosen }));
-      close();
+      closeOnboarding();
       render();
       showToast(chosen === 'wanita' ? 'Profil disetel: Jemaah Wanita' : 'Profil disetel: Jemaah Pria');
       if (wasFirstLaunch) {
@@ -302,7 +387,13 @@ function renderOnboarding(canCancel = false) {
     });
   });
 
-  root.querySelector('#onb-cancel')?.addEventListener('click', close);
+  root.querySelector('#onb-cancel')?.addEventListener('click', closeOnboarding);
+
+  onboardingCleanup = activateDialog(root, {
+    onClose: canCancel ? closeOnboarding : null,
+    initialFocusSelector: current ? `[data-pick-gender="${current}"]` : '[data-pick-gender="pria"]',
+    restoreFocus: canCancel,
+  });
 }
 
 /* ===========================
@@ -328,7 +419,7 @@ function openInstallPopup(isAuto = false) {
     sessionStorage.setItem('umroh_install_seen', '1');
   }
 
-  const { isIOS, isIOSOtherBrowser } = getPlatformInfo();
+  const { isIOS, isIOSSafari, isIOSOtherBrowser, isAndroid } = getPlatformInfo();
   const shareIconSvg = `<span class="ios-share-badge" aria-hidden="true"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>`;
 
   let contentHTML = '';
@@ -358,10 +449,10 @@ function openInstallPopup(isAuto = false) {
       <button type="button" class="btn btn-primary btn-block mt-14" id="btn-copy-app-url">Salin Link Aplikasi</button>
       <button type="button" class="btn btn-ghost btn-block mt-6" id="btn-install-later">Nanti Saja</button>
     `;
-  } else {
+  } else if (isIOSSafari || isIOS) {
     contentHTML = `
       <p class="muted" style="margin-top:0;">
-        Pasang shortcut <strong>Umroh Pocket</strong> di Layar Utama ${isIOS ? 'iPhone' : 'HP'} agar terbuka <strong>fullscreen tanpa Safari</strong> dan tetap <strong>100% jalan offline</strong> tanpa sinyal di Masjidil Haram & Nabawi:
+        Pasang shortcut <strong>Umroh Pocket</strong> di Layar Utama iPhone agar terbuka <strong>fullscreen tanpa Safari</strong> dan tetap <strong>100% jalan offline</strong> tanpa sinyal di Masjidil Haram & Nabawi:
       </p>
       <div class="list-stack">
         <div class="install-step">
@@ -377,11 +468,28 @@ function openInstallPopup(isAuto = false) {
           <div>Ketuk <strong>Add</strong> di pojok kanan atas — setelah itu buka lewat ikon <strong>Umroh Pocket</strong> (bukan Safari) agar 100% offline!</div>
         </div>
       </div>
-      <div class="safari-arrow-hint">
+      <div class="safari-arrow-hint" aria-hidden="true">
         <span>Ketuk ikon Share di bar bawah Safari</span>
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
       </div>
       <button type="button" class="btn btn-primary btn-block mt-10" id="btn-install-later">Mengerti</button>
+    `;
+  } else {
+    contentHTML = `
+      <p class="muted" style="margin-top:0;">
+        Pasang shortcut <strong>Umroh Pocket</strong> di ${isAndroid ? 'HP Android' : 'perangkat ini'} agar terbuka fullscreen dan tetap <strong>100% jalan offline</strong> tanpa sinyal:
+      </p>
+      <div class="list-stack">
+        <div class="install-step">
+          <div class="install-step-num">1</div>
+          <div>Buka menu browser (${isAndroid ? 'ikon titik tiga <strong>⋮</strong> di pojok kanan atas Chrome' : 'ikon <strong>Install</strong> di bilah alamat atau menu browser'}).</div>
+        </div>
+        <div class="install-step">
+          <div class="install-step-num">2</div>
+          <div>Pilih <strong>Add to Home Screen</strong> / <strong>Install App</strong> lalu konfirmasi <strong>Install</strong>.</div>
+        </div>
+      </div>
+      <button type="button" class="btn btn-primary btn-block mt-14" id="btn-install-later">Mengerti</button>
     `;
   }
 
@@ -419,9 +527,7 @@ function openInstallPopup(isAuto = false) {
    =========================== */
 
 function init() {
-  const s = getState();
-  applyTheme(s.theme);
-  document.documentElement.style.setProperty('--arabic-scale', String(s.arabicScale || 1));
+  nav.syncAppearance();
 
   // Inject tab SVG icons
   document.querySelectorAll('.tab-icon[data-icon]').forEach((el) => {

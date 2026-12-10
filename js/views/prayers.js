@@ -1,6 +1,6 @@
 import { PRAYERS, PRAYER_CATEGORIES, DOA_LOCATIONS, resolvePrayerForGender } from '../data/prayers.js';
 import { getState, updateState } from '../store.js';
-import { ICONS, escapeHTML, openSheet, showToast, uid } from '../ui.js';
+import { ICONS, confirmSheet, escapeHTML, openSheet, showToast, uid } from '../ui.js';
 
 let activeSub = 'titipan'; // 'titipan' | 'buku'
 let titipanFilter = 'all'; // 'all' | 'pending' | 'done' | location name
@@ -21,11 +21,11 @@ export function renderPrayers(container, nav) {
   const pendingCount = s.titipan.filter((t) => !t.done).length;
 
   container.innerHTML = `
-    <div class="segmented" role="tablist">
-      <button type="button" class="seg-btn ${activeSub === 'titipan' ? 'active' : ''}" data-sub="titipan">
+    <div class="segmented" role="tablist" aria-label="Kategori halaman doa">
+      <button type="button" role="tab" aria-selected="${activeSub === 'titipan' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'titipan' ? 'active' : ''}" data-sub="titipan">
         Titipan Doa (${pendingCount})
       </button>
-      <button type="button" class="seg-btn ${activeSub === 'buku' ? 'active' : ''}" data-sub="buku">
+      <button type="button" role="tab" aria-selected="${activeSub === 'buku' ? 'true' : 'false'}" class="seg-btn ${activeSub === 'buku' ? 'active' : ''}" data-sub="buku">
         Buku Saku Doa
       </button>
     </div>
@@ -43,7 +43,7 @@ export function renderPrayers(container, nav) {
   if (activeSub === 'titipan') {
     renderTitipan(body, () => renderPrayers(container, nav));
   } else {
-    renderBukuDoa(body, () => renderPrayers(container, nav));
+    renderBukuDoa(body);
   }
 }
 
@@ -70,12 +70,12 @@ function renderTitipan(body, rerender) {
     <section class="card" style="margin-top:12px;">
       <div class="row-between">
         <div>
-          <div class="section-title">Progres Titipan Doa</div>
+          <h2 class="section-title">Progres Titipan Doa</h2>
           <div class="small-muted">${doneCount} dari ${items.length} sudah dibacakan</div>
         </div>
         <span class="badge badge-success">${pct}%</span>
       </div>
-      <div class="progress-track mt-10">
+      <div class="progress-track mt-10" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100" aria-label="Progres titipan doa">
         <div class="progress-fill" style="width:${pct}%"></div>
       </div>
       <div class="row mt-14">
@@ -88,10 +88,10 @@ function renderTitipan(body, rerender) {
       </div>
     </section>
 
-    <div class="chip-row mt-10">
+    <div class="chip-row mt-10" role="group" aria-label="Filter titipan doa">
       ${filters
         .map(
-          (f) => `<button type="button" class="chip ${titipanFilter === f.id ? 'active' : ''}" data-tfilter="${escapeHTML(f.id)}">${escapeHTML(f.label)}</button>`
+          (f) => `<button type="button" class="chip ${titipanFilter === f.id ? 'active' : ''}" data-tfilter="${escapeHTML(f.id)}" aria-pressed="${titipanFilter === f.id ? 'true' : 'false'}">${escapeHTML(f.label)}</button>`
         )
         .join('')}
     </div>
@@ -103,8 +103,8 @@ function renderTitipan(body, rerender) {
               .map(
                 (item) => `
           <article class="check-item ${item.done ? 'done' : ''}">
-            <button type="button" class="check-box" data-toggle="${item.id}" aria-label="Tandai sudah didoakan">
-              ${item.done ? ICONS.check : ''}
+            <button type="button" class="check-box-btn" data-toggle="${item.id}" role="checkbox" aria-checked="${item.done ? 'true' : 'false'}" aria-label="Tandai titipan doa dari ${escapeHTML(item.sender)}">
+              <span class="check-box" aria-hidden="true">${item.done ? ICONS.check : ''}</span>
             </button>
             <div class="check-body" data-toggle="${item.id}" style="cursor:pointer;">
               <div class="check-title">
@@ -114,8 +114,8 @@ function renderTitipan(body, rerender) {
               <div class="check-text">${escapeHTML(item.text)}</div>
             </div>
             <div class="item-actions">
-              <button type="button" class="mini-icon-btn" data-edit="${item.id}" aria-label="Edit">${ICONS.edit}</button>
-              <button type="button" class="mini-icon-btn danger" data-del="${item.id}" aria-label="Hapus">${ICONS.trash}</button>
+              <button type="button" class="mini-icon-btn" data-edit="${item.id}" aria-label="Edit titipan doa dari ${escapeHTML(item.sender)}">${ICONS.edit}</button>
+              <button type="button" class="mini-icon-btn danger" data-del="${item.id}" aria-label="Hapus titipan doa dari ${escapeHTML(item.sender)}">${ICONS.trash}</button>
             </div>
           </article>
         `
@@ -156,12 +156,21 @@ function renderTitipan(body, rerender) {
   body.querySelectorAll('[data-del]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const id = btn.dataset.del;
-      updateState((prev) => ({
-        ...prev,
-        titipan: prev.titipan.filter((t) => t.id !== id),
-      }));
-      showToast('Titipan doa dihapus');
-      rerender();
+      const item = getState().titipan.find((t) => t.id === id);
+      if (!item) return;
+      confirmSheet({
+        title: 'Hapus Titipan Doa?',
+        messageHTML: `Hapus titipan doa dari <strong>${escapeHTML(item.sender)}</strong>? Tindakan ini tidak dapat dibatalkan.`,
+        confirmLabel: 'Ya, Hapus',
+        onConfirm() {
+          updateState((prev) => ({
+            ...prev,
+            titipan: prev.titipan.filter((t) => t.id !== id),
+          }));
+          showToast('Titipan doa dihapus');
+          rerender();
+        },
+      });
     });
   });
 
@@ -274,98 +283,103 @@ function openWAImportSheet(rerender) {
   });
 }
 
-function renderBukuDoa(body, rerender) {
-  const gender = getState().gender === 'wanita' ? 'wanita' : 'pria';
-  const q = prayerQuery.trim().toLowerCase();
-  const filtered = PRAYERS.filter((p) => !p.onlyGender || p.onlyGender === gender)
-    .map((p) => resolvePrayerForGender(p, gender))
-    .filter((p) => {
-      const matchCat = prayerCategory === 'all' || p.category === prayerCategory;
-      const matchQ =
-        !q ||
-        p.title.toLowerCase().includes(q) ||
-        p.subtitle.toLowerCase().includes(q) ||
-        p.latin.toLowerCase().includes(q) ||
-        p.meaning.toLowerCase().includes(q) ||
-        (p.note || '').toLowerCase().includes(q);
-      return matchCat && matchQ;
-    });
-
+function renderBukuDoa(body) {
   body.innerHTML = `
     <div class="row mt-10">
-      <input type="search" id="prayer-search" class="input" placeholder="Cari doa (misal: zamzam, safa, raudhah)..." value="${escapeHTML(prayerQuery)}" style="flex:1;" />
+      <input type="search" id="prayer-search" class="input" placeholder="Cari doa (misal: zamzam, safa, raudhah)..." value="${escapeHTML(prayerQuery)}" aria-label="Cari doa umroh" style="flex:1;" />
       <button type="button" class="mini-icon-btn" id="p-font-dec" aria-label="Perkecil teks Arab">A-</button>
       <button type="button" class="mini-icon-btn" id="p-font-inc" aria-label="Perbesar teks Arab">A+</button>
     </div>
 
-    <div class="chip-row mt-10">
+    <div class="chip-row mt-10" id="prayer-cat-row" role="group" aria-label="Kategori doa">
       ${PRAYER_CATEGORIES.map(
-        (c) => `<button type="button" class="chip ${prayerCategory === c.id ? 'active' : ''}" data-pcat="${c.id}">${escapeHTML(c.label)}</button>`
+        (c) => `<button type="button" class="chip ${prayerCategory === c.id ? 'active' : ''}" data-pcat="${c.id}" aria-pressed="${prayerCategory === c.id ? 'true' : 'false'}">${escapeHTML(c.label)}</button>`
       ).join('')}
     </div>
 
-    <div class="list-stack mt-10">
-      ${
-        filtered.length
-          ? filtered
-              .map((p) => {
-                const open = expandedPrayerId === p.id || q.length > 0;
-                return `
-                  <article class="acc-card">
-                    <button type="button" class="acc-head" data-pacc="${p.id}">
-                      <div>
-                        <div class="row wrap" style="gap:6px;">
-                          <span style="font-weight:700;font-size:14.5px;">${escapeHTML(p.title)}</span>
-                          ${p.badge ? `<span class="badge badge-gold">${escapeHTML(p.badge)}</span>` : ''}
-                        </div>
-                        <div class="small-muted">${escapeHTML(p.subtitle)}</div>
-                      </div>
-                      <span style="transform:${open ? 'rotate(180deg)' : 'none'};transition:transform 0.15s;">${ICONS.chevron}</span>
-                    </button>
-                    ${
-                      open
-                        ? `
-                      <div class="acc-body">
-                        <div class="arabic">${escapeHTML(p.arabic)}</div>
-                        <div class="latin">${escapeHTML(p.latin)}</div>
-                        <p class="meaning">${escapeHTML(p.meaning)}</p>
-                        ${p.note ? `<div class="sunnah-note">${escapeHTML(p.note)}</div>` : ''}
-                      </div>
-                    `
-                        : ''
-                    }
-                  </article>
-                `;
-              })
-              .join('')
-          : `<div class="card muted" style="text-align:center;padding:22px;">Doa tidak ditemukan. Coba kata kunci lain.</div>`
-      }
-    </div>
+    <div class="list-stack mt-10" id="prayer-list-wrap"></div>
   `;
 
+  const listWrap = body.querySelector('#prayer-list-wrap');
+
+  const renderPrayerList = () => {
+    if (!listWrap) return;
+    const gender = getState().gender === 'wanita' ? 'wanita' : 'pria';
+    const q = prayerQuery.trim().toLowerCase();
+    const filtered = PRAYERS.filter((p) => !p.onlyGender || p.onlyGender === gender)
+      .map((p) => resolvePrayerForGender(p, gender))
+      .filter((p) => {
+        const matchCat = prayerCategory === 'all' || p.category === prayerCategory;
+        const matchQ =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.subtitle.toLowerCase().includes(q) ||
+          p.latin.toLowerCase().includes(q) ||
+          p.meaning.toLowerCase().includes(q) ||
+          (p.note || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+    listWrap.innerHTML = filtered.length
+      ? filtered
+          .map((p) => {
+            const open = expandedPrayerId === p.id || q.length > 0;
+            return `
+              <article class="acc-card">
+                <button type="button" class="acc-head" data-pacc="${p.id}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="acc-body-${p.id}">
+                  <div>
+                    <div class="row wrap" style="gap:6px;">
+                      <span style="font-weight:700;font-size:14.5px;">${escapeHTML(p.title)}</span>
+                      ${p.badge ? `<span class="badge badge-gold">${escapeHTML(p.badge)}</span>` : ''}
+                    </div>
+                    <div class="small-muted">${escapeHTML(p.subtitle)}</div>
+                  </div>
+                  <span aria-hidden="true" style="transform:${open ? 'rotate(180deg)' : 'none'};transition:transform 0.15s;flex-shrink:0;">${ICONS.chevron}</span>
+                </button>
+                ${
+                  open
+                    ? `
+                  <div class="acc-body" id="acc-body-${p.id}">
+                    <div class="arabic" lang="ar" dir="rtl">${escapeHTML(p.arabic)}</div>
+                    <div class="latin">${escapeHTML(p.latin)}</div>
+                    <p class="meaning">${escapeHTML(p.meaning)}</p>
+                    ${p.note ? `<div class="sunnah-note">${escapeHTML(p.note)}</div>` : ''}
+                  </div>
+                `
+                    : ''
+                }
+              </article>
+            `;
+          })
+          .join('')
+      : `<div class="card muted" style="text-align:center;padding:22px;">Doa tidak ditemukan. Coba kata kunci lain.</div>`;
+
+    listWrap.querySelectorAll('[data-pacc]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        expandedPrayerId = expandedPrayerId === btn.dataset.pacc ? null : btn.dataset.pacc;
+        renderPrayerList();
+      });
+    });
+  };
+
+  renderPrayerList();
+
+  // Keep #prayer-search mounted while typing so iOS Safari keyboard stays open
   const searchInput = body.querySelector('#prayer-search');
   searchInput?.addEventListener('input', () => {
     prayerQuery = searchInput.value;
-    const pos = searchInput.selectionStart;
-    renderBukuDoa(body, rerender);
-    const nextInput = body.querySelector('#prayer-search');
-    if (nextInput) {
-      nextInput.focus();
-      nextInput.setSelectionRange(pos, pos);
-    }
+    renderPrayerList();
   });
 
   body.querySelectorAll('[data-pcat]').forEach((btn) => {
     btn.addEventListener('click', () => {
       prayerCategory = btn.dataset.pcat;
-      rerender();
-    });
-  });
-
-  body.querySelectorAll('[data-pacc]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      expandedPrayerId = expandedPrayerId === btn.dataset.pacc ? null : btn.dataset.pacc;
-      rerender();
+      body.querySelectorAll('[data-pcat]').forEach((b) => {
+        const active = b.dataset.pcat === prayerCategory;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      renderPrayerList();
     });
   });
 
