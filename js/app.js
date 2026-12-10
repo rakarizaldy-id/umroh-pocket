@@ -2,6 +2,8 @@ import { getState, updateState } from './store.js';
 import { ICONS, activateDialog, escapeHTML, openSheet, showToast } from './ui.js';
 import { renderHome } from './views/home.js';
 
+const APP_VERSION = 'v1.3.1';
+
 const TAB_META = {
   home: { title: 'Umroh Pocket', sub: 'Pendamping Umroh Offline' },
   counter: { title: 'Tawaf & Sa\'i', sub: 'Penghitung Anti-Lupa Putaran' },
@@ -365,7 +367,7 @@ function renderOnboarding(canCancel = false) {
       }
 
       <div style="font-size:11.5px;color:rgba(246,216,140,0.88);margin-top:8px;letter-spacing:0.02em;">
-        Powered by <strong>Raka Rizaldy</strong>
+        Umroh Pocket ${APP_VERSION} • Powered by <strong>Raka Rizaldy</strong>
       </div>
     </div>
   `;
@@ -553,12 +555,32 @@ function init() {
     showToast('Mode Offline aktif — aplikasi tetap berjalan normal');
   });
 
-  // Register Service Worker for 100% offline capability
+  // Register Service Worker for 100% offline capability + clean auto-update
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('Service Worker gagal terdaftar:', err);
+    const hadController = Boolean(navigator.serviceWorker.controller);
+    let swRefreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (hadController && !swRefreshing) {
+        swRefreshing = true;
+        window.location.reload();
+      }
     });
+    navigator.serviceWorker
+      .register('./sw.js')
+      .then((reg) => {
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') {
+            reg.update().catch(() => {});
+          }
+        });
+      })
+      .catch((err) => {
+        console.warn('Service Worker gagal terdaftar:', err);
+      });
   }
+
+  const versionEl = document.getElementById('app-version');
+  if (versionEl) versionEl.textContent = APP_VERSION;
 
   render();
 
